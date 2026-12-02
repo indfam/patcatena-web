@@ -21,6 +21,11 @@ LAP = ('<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>{n}</t
        '<span data-pagefind-filter="allapot:{al}"></span></body></html>')
 
 
+# A függelékek nem margószámozottak: belső sorszámuk 950-től, a kiírt jelük és nyomtatott/pdf-lapjuk itt.
+FUGGELEK = {950: ('I. függ. 1', '549', '570'), 951: ('I. függ. 2', '550', '571'), 952: ('I. függ. 3', '551', '572'),
+            953: ('I. függ. 4', '553', '574'), 954: ('II. függ.', '555', '576')}
+
+
 def tsv(ut):
     return list(csv.DictReader(open(ut, encoding='utf-8'), delimiter='\t'))
 
@@ -35,7 +40,7 @@ def cimek(s):
     return re.findall(r'\[([^\]]+)\]', s)
 
 
-SZINTEK = [(1, r'^TRACTATUS\b'), (2, r'^SECTIO\b'), (3, r'^QUAESTIO\b'), (4, r'^Caput\b'), (5, r'^Art\.'), (6, r'^§')]
+SZINTEK = [(1, r'^(TRACTATUS|Appendix)\b'), (2, r'^SECTIO\b'), (3, r'^QUAESTIO\b'), (4, r'^Caput\b'), (5, r'^Art\.'), (6, r'^§')]
 
 
 def szint_ki(c):
@@ -77,6 +82,9 @@ def main(ki):
         lap = s['lap'] if s['lap'].isdigit() and s['pdf'].isdigit() and abs(int(s['pdf']) - int(s['lap']) - 21) <= 4 else ''
         tetelek.append({'n': n, 'k': [s['pars'], int(s['tract']), int(s['caput'] or 0), int(s['art'] or 0), int(s['par'] or 0)],
                         'lap': lap, 'pdf': s['pdf'], 'la': la, 'hu': f['magyar'] if f else '', 'ocr': 0 if f else 1})
+        if n in FUGGELEK:
+            t = tetelek[-1]
+            t['jel'], t['lap'], t['pdf'] = FUGGELEK[n]
         if n in ocr: elozo = ocr[n]
 
     # Szerkezet a címsorok sorrendjéből (a számozásuk az OCR-ben megbízhatatlan): a lefordított részben a fordítás
@@ -168,8 +176,8 @@ def main(ki):
     if os.path.exists(pf): shutil.rmtree(pf)
     os.makedirs(os.path.join(pf, '0'))
     for t in tetelek:
-        trn = trhu.get((t['k'][0], t['k'][1]), '')
-        cim = f"{t['n']}. sz. · {trn}"
+        trn = 'Függelék' if t.get('jel') else trhu.get((t['k'][0], t['k'][1]), '')
+        cim = f"{t.get('jel') or str(t['n']) + '. sz.'} · {trn}"
         szoveg = re.sub(r'[¶\[\]]', ' ', f"{t['hu']} {t['la']}")
         with open(os.path.join(pf, '0', f"n{t['n']}.html"), 'w', encoding='utf-8') as o:
             o.write(LAP.format(n=t['n'], cim=html.escape(cim), t=html.escape(szoveg), tr=html.escape(trn),

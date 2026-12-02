@@ -32,7 +32,7 @@ function bejar(lista, szulo, pars) {
 }
 const cimHu = (cs) => cs.hu || cs.la;
 function traktatusCim(cs) {
-  if (cs.sz !== 1) return cimHu(cs);
+  if (cs.sz !== 1 || /^Appendix/.test(cs.la)) return cimHu(cs);
   const i = trSorszam(cs) + (cs.pars === "II" ? 1 : 0);
   return i === 0 ? cimHu(cs) : `${cs.pars === "II" ? "II. rész, " : ""}${romai(i)}. traktátus: ${cimHu(cs)}`;
 }
@@ -75,8 +75,9 @@ function bekezdesek(s, latin) {
     return `<p${jegyz ? ' class="jegyzet"' : ""}${latin ? ' lang="la"' : ""}>${esc(p).replace(/\[([^\]]+)\]/g, '<span class="bel">$1</span>')}</p>`;
   }).join("");
 }
+const jel = (t) => t.jel || `${t.n}.`;
 function tetelHtml(t) {
-  const fej = `<p class="szam"><a href="#n/${t.n}">${t.n}.</a>${t.lap ? `<span>${t.lap}. oldal</span>` : ""}</p>`;
+  const fej = `<p class="szam"><a href="#n/${t.n}">${jel(t)}</a>${t.lap ? `<span>${t.lap}. oldal</span>` : ""}</p>`;
   if (t.ocr) return `<div class="tetel" id="n${t.n}">${fej}<div class="ket-hasab ocr"><div class="la">
       <p class="ocrjel">Gépi szövegfelismerés, javítatlan latin szöveg – a magyar fordítás még nem készült el.</p>${bekezdesek(t.la, true)}</div></div></div>`;
   return `<div class="tetel" id="n${t.n}">${fej}<div class="ket-hasab">
@@ -124,7 +125,7 @@ function szamLap(n) {
 }
 function szamLista() {
   $("#szamlista").innerHTML = csucsok.filter((c) => c.sz === 1).map((c) =>
-    `<p><a href="#e/1/${c.tol}">${c.tol}–${c.ig}.</a> <span>${esc(traktatusCim(c))}</span></p>`).join("");
+    `<p><a href="#e/1/${c.tol}">${/^Appendix/.test(c.la) ? "Függ." : `${c.tol}–${c.ig}.`}</a> <span>${esc(traktatusCim(c))}</span></p>`).join("");
 }
 
 // ---- Tárgyszótár és szöveges keresés ----
@@ -164,7 +165,7 @@ async function kereses(q, tsz) {
   ki.innerHTML = fej + `<p class="osszegzes">${lista.length} szám${lista.length > 200 ? " (az első 200 látszik)" : ""}</p>` + adat.map((a) => {
     const n = +a.meta.n, t = szam.get(n), ut = utvonalaN(n);
     const hely = ut.slice(-2).map(cimHu).join(" › ");
-    return `<div class="talalat"><h4><a href="#n/${n}">${n}.</a> <span>${esc(hely)}${t && t.ocr ? " · latin (gépi szöveg)" : ""}</span></h4>
+    return `<div class="talalat"><h4><a href="#n/${n}">${t ? jel(t) : n + "."}</a> <span>${esc(hely)}${t && t.ocr ? " · latin (gépi szöveg)" : ""}</span></h4>
       <p>${a.excerpt}</p></div>`;
   }).join("");
 }
