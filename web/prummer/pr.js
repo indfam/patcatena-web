@@ -63,7 +63,8 @@ function fa() {
   };
   $("#fa").innerHTML = SZ.reszek.map((r) =>
     `<p class="pars">${r.pars === "I" ? "I. rész" : "II. rész: A szentségekről"}</p>${r.tr.map(ag).join("")}`).join("");
-  $("#allapot").textContent = `A magyar fordítás a ${SZ.kesz}. számig készült el; a többi helyen egyelőre a gépi latin szöveg olvasható.`;
+  $("#allapot").textContent = SZ.kesz >= 949 ? "A teljes Vademecum magyar fordítással olvasható; a fejezeteknél a nagy Manuale megfelelő része is megnyitható (gépi latin szöveg)."
+    : `A magyar fordítás a ${SZ.kesz}. számig készült el; a többi helyen egyelőre a gépi latin szöveg olvasható.`;
 }
 
 // ---- Egy tétel ----
@@ -72,10 +73,53 @@ function bekezdesek(s, latin) {
     const csakCim = p.replace(/\[[^\]]+\]/g, "").trim() === "";
     if (csakCim) return p.match(/\[[^\]]+\]/g).map((c) => `<p class="bel">${esc(c.slice(1, -1))}</p>`).join("");
     const jegyz = /^[¹²³⁴⁵]/.test(p);
-    return `<p${jegyz ? ' class="jegyzet"' : ""}${latin ? ' lang="la"' : ""}>${esc(p).replace(/\[([^\]]+)\]/g, '<span class="bel">$1</span>')}</p>`;
+    return `<p${jegyz ? ' class="jegyzet"' : ""}${latin ? ' lang="la"' : ""}>${manualeLinkek(esc(p)).replace(/\[([^\]]+)\]/g, '<span class="bel">$1</span>')}</p>`;
   }).join("");
 }
 const jel = (t) => t.jel || `${t.n}.`;
+// A Manuale-hivatkozások („Manuale Theologiae Moralis c. művünk III. kötetében, 703. sz.”, „Man. theol. mor. III 703”)
+// a beépített Manuale-olvasóra mutatnak
+const TOM = { I: 1, II: 2, III: 3 };
+function manualeLinkek(h) {
+  if (!SZ.manuale) return h;
+  return h
+    .replace(/(Manuale Theologiae Moralis c\. műv\S* (I{1,3})\. kötetében, (?:a )?(\d+)\.(?: skk\.)? sz\.)/g,
+      (m, egesz, k, n) => `<a href="#M/${TOM[k]}/${n}">${egesz}</a>`)
+    .replace(/(Man(?:uale|uali|\.) [Tt]heol(?:ogiae)?\.? mor\.? (I{1,3}),? (?:n\. )?(\d+))/g,
+      (m, egesz, k, n) => `<a href="#M/${TOM[k]}/${n}">${egesz}</a>`);
+}
+function bovebben(cs) {
+  if (!cs || !cs.m || !cs.m.length || !SZ.manuale) return "";
+  return `<p class="bovebben">Bővebben a <i>Manuale theologiae moralis</i> című nagy művében: ${cs.m.map(([tom, tol, ig]) =>
+    `<a href="#M/${tom}/${tol}${ig > tol ? `-${ig}` : ""}">${romai(tom)}. kötet, ${tol}${ig > tol ? `–${ig}` : ""}. sz.</a>`).join("; ")}</p>`;
+}
+
+// ---- Manuale-olvasó (#M/<kötet>/<szám> vagy <tól>-<ig>) ----
+const MAN = {};
+async function manuale(tom) {
+  if (!MAN[tom]) { const d = await json(`data/manuale${tom}.json`); MAN[tom] = { t: d, sz: new Map(d.map((x) => [x.n, x])) }; }
+  return MAN[tom];
+}
+async function manualeLap(tom, tol, ig) {
+  const M = await manuale(tom);
+  // a keresett szám, vagy ha a gépi tagolás nem találta, az azt tartalmazó (megelőző) tétel
+  const elotte = (n) => M.t.filter((x) => x.n <= n).pop() || M.t[0];
+  const a = elotte(tol), b = elotte(Math.max(ig || tol, tol));
+  let lista = M.t.slice(M.t.indexOf(a), M.t.indexOf(b) + 1);
+  const csonka = lista.length > 30; if (csonka) lista = lista.slice(0, 30);
+  const uj = lista[0].n !== tol ? `<p class="uzenet">A ${tol}. számot a gépi tagolás nem különítette el; a ${lista[0].n}. számban kell lennie.</p>` : "";
+  const elozo = M.t[M.t.indexOf(lista[0]) - 1], kov = M.t[M.t.indexOf(lista[lista.length - 1]) + 1];
+  const tetel = (x) => `<div class="tetel" id="m${x.n}"><p class="szam"><a href="#M/${tom}/${x.n}">${x.n}.</a><span>${x.lap ? `${x.lap}. oldal` : ""}</span></p>
+    ${x.ut ? `<p class="ut" lang="la">${esc(x.ut)}</p>` : ""}<div class="la manuale" lang="la">${x.la.split(/\s*¶\s*/).filter(Boolean).map((p) =>
+      `<p${p.startsWith("Jegyz.:") ? ' class="jegyzet"' : ""}>${esc(p)}</p>`).join("")}</div></div>`;
+  $("#eredmeny").innerHTML = `<section class="egyseg"><h2 class="egysegcim">Manuale theologiae moralis, ${romai(tom)}. kötet</h2>
+    <p class="ocrjel">Gépi szövegfelismerés, javítatlan latin szöveg (13. kiadás, 1955; a szöveg a 12. kiadásé). A számozás gépi;
+    az idézés előtt a nyomtatott kiadásban ellenőrizendő.</p>${uj}${lista.map(tetel).join("")}
+    ${csonka ? `<p class="uzenet">A szakasz folytatódik: <a href="#M/${tom}/${lista[lista.length - 1].n + 1}">tovább</a>.</p>` : ""}
+    <div class="lapozo">${elozo ? `<a class="gomb" href="#M/${tom}/${elozo.n}">Előző szám</a>` : ""}<a class="gomb" href="javascript:history.back()">Vissza</a>${kov ? `<a class="gomb" href="#M/${tom}/${kov.n}">Következő szám</a>` : ""}</div></section>`;
+  gorget($("#eredmeny"));
+}
+
 function tetelHtml(t) {
   const fej = `<p class="szam"><a href="#n/${t.n}">${jel(t)}</a>${t.lap ? `<span>${t.lap}. oldal</span>` : ""}</p>`;
   if (t.ocr) return `<div class="tetel" id="n${t.n}">${fej}<div class="ket-hasab ocr"><div class="la">
@@ -101,7 +145,7 @@ function egyseg(sz, tol, cel) {
   const gy = cs.gy.length ? `<ul>${cs.gy.map((g) => `<li><a href="#e/${g.sz}/${g.tol}">${esc(cimHu(g))}</a>
     <span class="tart">${g.tol}–${g.ig}. sz.</span></li>`).join("")}</ul>` : "";
   $("#eredmeny").innerHTML = `<section class="egyseg">${ut.length ? `<p class="ut">${utHtml(ut)}</p>` : ""}
-    <h2 class="egysegcim">${esc(cs.sz === 1 ? traktatusCim(cs) : cimHu(cs))}</h2>${cs.hu ? `<p class="lat-cim" lang="la">${esc(cs.la)}</p>` : ""}
+    <h2 class="egysegcim">${esc(cs.sz === 1 ? traktatusCim(cs) : cimHu(cs))}</h2>${cs.hu ? `<p class="lat-cim" lang="la">${esc(cs.la)}</p>` : ""}${bovebben(cs)}
     ${tt.map(tetelHtml).join("")}${gy}<div class="lapozo">${lapozo(cs)}</div></section>`;
   gorget(cel ? $(`#n${cel}`) : $("#eredmeny"));
 }
@@ -119,7 +163,7 @@ function szamLap(n) {
   if (cs && cs.ig - cs.tol + 1 <= MAX) { egyseg(cs.sz, cs.tol, n); return; }
   const t = szam.get(n);
   const elozo = T[T.indexOf(t) - 1], kov = T[T.indexOf(t) + 1];
-  $("#eredmeny").innerHTML = `<section class="egyseg"><p class="ut">${utHtml(ut)}</p>${tetelHtml(t)}
+  $("#eredmeny").innerHTML = `<section class="egyseg"><p class="ut">${utHtml(ut)}</p>${bovebben([...ut].reverse().find((c) => c.m && c.m.length))}${tetelHtml(t)}
     <div class="lapozo">${elozo ? `<a class="gomb" href="#n/${elozo.n}">Előző szám</a>` : ""}${kov ? `<a class="gomb" href="#n/${kov.n}">Következő szám</a>` : ""}</div></section>`;
   gorget($("#eredmeny"));
 }
@@ -186,6 +230,10 @@ async function utvonal() {
   const [tipus, ...resz] = h.split("/");
   const ertek = resz.join("/");
   if (tipus === "e" && resz.length >= 2) { mod("temak"); egyseg(+resz[0], +resz[1]); }
+  else if (tipus === "M" && resz.length >= 2) {
+    const [a, b] = resz[1].split("-").map(Number);
+    await manualeLap(+resz[0], a, b || a);
+  }
   else if (tipus === "n" && ertek) { mod("szam"); $("#szam").value = ertek; szamLap(+ertek); }
   else if (tipus === "t" && TSZ[+ertek]) { mod("szoveg"); $("#kerdes").value = TSZ[+ertek].t; await kereses(TSZ[+ertek].t, TSZ[+ertek]); }
   else if (tipus === "q" && ertek) { mod("szoveg"); $("#kerdes").value = ertek; await kereses(ertek, tszKeres(ertek)); }

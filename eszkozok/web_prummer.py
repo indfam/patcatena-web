@@ -9,7 +9,7 @@ A jogvédett angol Handbook (Shelton 1956) NEM kerül bele.
 Kimenet: index.html, pr.js, style.css, data/tetelek.json, data/szerkezet.json, data/targyszotar.json és
 <kimenet>_pagefind/0/ (tételenként egy lap). Használat: python3 eszkozok/web_prummer.py _site/prummer ; web_pagefind.sh
 """
-import csv, glob, html, json, os, re, shutil, sys, time
+import csv, difflib, glob, html, json, os, re, shutil, sys, time
 
 GY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(GY, 'szovegek', 'prummer')
@@ -40,7 +40,7 @@ def cimek(s):
     return re.findall(r'\[([^\]]+)\]', s)
 
 
-SZINTEK = [(1, r'^(TRACTATUS|Appendix)\b'), (2, r'^SECTIO\b'), (3, r'^QUAESTIO\b'), (4, r'^Caput\b'), (5, r'^Art\.'), (6, r'^§')]
+SZINTEK = [(1, r'^(TRACTATUS\b|Appendix I{1,2}\.?\s*$)'), (2, r'^SECTIO\b'), (3, r'^QUAESTIO\b'), (4, r'^Caput\b'), (5, r'^Art\.'), (6, r'^§')]
 
 
 def szint_ki(c):
@@ -55,6 +55,82 @@ def norm(c):
 
 def tisztit(c):
     return re.sub(r'\s+', ' ', c).strip().rstrip('.')
+
+
+def romai_ki(s):
+    e = {'I': 1, 'V': 5, 'X': 10, 'L': 50}; n = 0
+    for i, c in enumerate(s):
+        v = e.get(c, 0); n += -v if i + 1 < len(s) and e.get(s[i + 1], 0) > v else v
+    return n
+
+
+def cimnorm(c):
+    c = re.sub(r'^\s*(Caput|Art\.?|§)\s*[\dIVXL]+\.\s*', '', c)
+    c = re.sub(r'[^a-z ]', '', c.lower().replace('æ', 'e').replace('œ', 'e').replace('ae', 'e').replace('oe', 'e'))
+    return ' '.join(w[:5] for w in c.split() if w not in ('de', 'et', 'seu', 'in', 'ad', 'sacramento', 'sacramenti'))
+
+
+def manuale_csucsok(sorok):
+    """A Manuale szerkezete a manuale_latin.tsv-ből: [(kötet, szint, cím, első szám, utolsó szám)], szint 1/4/5/6."""
+    cs, elozo = [], {}
+    for r in sorok:
+        if not r['n'] or r['n'] == '0': continue
+        tom, n = int(r['tom']), int(r['n'])
+        ut = [(1, (r['pars'], r['tract']), r['tract_cim']), (4, r['caput'], r['caput_cim']), (5, r['art'], r['art_cim']),
+              (6, r['par'], r['par_cim'])]
+        for i, (sz, k, cim) in enumerate(ut):
+            kulcs = (tom,) + tuple(x[1] for x in ut[:i + 1])
+            if not k or not cim: continue
+            if elozo.get(sz) != kulcs:
+                cs.append({'tom': tom, 'sz': sz, 'cim': re.sub(r'[\s*?!\d,]+$', '', cim), 'tol': n, 'ig': n, 'kulcs': kulcs})
+                elozo[sz] = kulcs
+                for m in range(sz + 1, 7): elozo.pop(m, None)
+    for i, c in enumerate(cs):  # vég: a következő azonos vagy magasabb szintű egység előtt, kötetenként
+        kov = next((d for d in cs[i + 1:] if d['tom'] != c['tom'] or d['sz'] <= c['sz']), None)
+        utolso = max(int(r['n']) for r in sorok if r['n'] and int(r['tom']) == c['tom'])
+        c['ig'] = (kov['tol'] - 1) if kov and kov['tom'] == c['tom'] else utolso
+    return cs
+
+
+def manuale_kapcsol(szerk, mcs):
+    """A Vademecum traktátusai, fejezetei, cikkelyei és §-ai cím szerint a Manuale megfelelő egységeihez."""
+    tr_m = [c for c in mcs if c['sz'] == 1]
+    sor = []
+    def hason(a, b):
+        x, y = cimnorm(a), cimnorm(b)
+        X, Y = set(x.split()), set(y.split())
+        tart = len(X & Y) / min(len(X), len(Y)) if X and Y else 0
+        return 0.5 * difflib.SequenceMatcher(None, x, y).ratio() + 0.5 * tart
+    hasznalt = set()
+    for resz in szerk:
+        for tr in resz['tr']:
+            if not tr['la'] or tr['la'].startswith('Appendix'): continue
+            jo = max(tr_m, key=lambda c: hason(tr['la'], c['cim']), default=None)
+            if not jo or hason(tr['la'], jo['cim']) < 0.7: continue
+            tr['m'] = [[jo['tom'], jo['tol'], jo['ig']]]
+            sor.append((1, tr['tol'], tr['la'], jo['tom'], jo['tol'], jo['ig'], jo['cim'], 1.0))
+            belso = [c for c in mcs if c['tom'] == jo['tom'] and jo['tol'] <= c['tol'] <= jo['ig'] and c['sz'] > 1]
+            def bejar(lista, tol, ig):
+                for cs in lista:
+                    a, b_ = tol, ig
+                    if cs['sz'] >= 4:
+                        sorsz = re.match(r'^\s*(?:Caput|Art\.?|§)\s*([\dIVXL]+)\.', cs['la'])
+                        sorsz = (int(sorsz.group(1)) if sorsz.group(1).isdigit() else romai_ki(sorsz.group(1))) if sorsz else None
+                        def egyezik(c):  # eltérő sorszám csak nagyon hasonló címmel
+                            k = c['kulcs'][-1]
+                            return not (sorsz and str(k).isdigit() and int(k) != sorsz and hason(cs['la'], c['cim']) < 0.9)
+                        jelolt = [c for c in belso if tol <= c['tol'] <= ig and id(c) not in hasznalt and egyezik(c)]
+                        if jelolt:
+                            b = max(jelolt, key=lambda c: (round(hason(cs['la'], c['cim']), 2), c['sz'] == cs['sz']))
+                            h = hason(cs['la'], b['cim'])
+                            if h >= 0.8:
+                                hasznalt.add(id(b))
+                                cs['m'] = [[b['tom'], b['tol'], b['ig']]]
+                                sor.append((cs['sz'], cs['tol'], cs['la'], b['tom'], b['tol'], b['ig'], b['cim'], round(h, 2)))
+                                a, b_ = b['tol'], b['ig']
+                    bejar(cs['gy'], a, b_)
+            bejar(tr['gy'], jo['tol'], jo['ig'])
+    return sor
 
 
 def main(ki):
@@ -162,6 +238,23 @@ def main(ki):
         veg = (gyoker['pars'][parsok[i + 1]][0]['tol'] - 1) if i + 1 < len(parsok) else utolso
         lezar(gyoker['pars'][p], veg)
     szerk = [{'pars': p, 'tr': gyoker['pars'][p]} for p in parsok]
+    # a nagy Manuale (gépi latin szöveg): kötetenként külön adatfájl és „Bővebben” kapcsolat a fához
+    mut = os.path.join(P, 'manuale_latin.tsv')
+    van_manuale = os.path.exists(mut)
+    if van_manuale:
+        msor = tsv(mut)
+        kapcs = manuale_kapcsol(szerk, manuale_csucsok(msor))
+        with open(os.path.join(P, 'manuale_kapcsolat.tsv'), 'w', encoding='utf-8', newline='') as o:
+            w = csv.writer(o, delimiter='\t')
+            w.writerow(['szint', 'vademecum_tol', 'vademecum_cim', 'tom', 'manuale_tol', 'manuale_ig', 'manuale_cim', 'hasonlosag'])
+            w.writerows(kapcs)
+        for tom in sorted({r['tom'] for r in msor}):
+            adat = []
+            for r in msor:
+                if r['tom'] != tom or not r['n'] or r['n'] == '0': continue
+                ut = ' › '.join(x for x in (r['caput_cim'], r['art_cim'], r['par_cim']) if x)
+                adat.append({'n': int(r['n']), 'lap': r['lap'], 'pdf': r['pdf'], 'ut': ut, 'la': r['latin']})
+            jdump(adat, os.path.join(ki, 'data', f'manuale{tom}.json'))
     db_csucs = sum(1 for _ in esemeny)
 
     tsz = []
@@ -169,7 +262,8 @@ def main(ki):
         tsz.append({'i': i, 'kat': r['kategoria'], 't': r['targyszo'], 'sz': [x for x in r['keresoszavak'].split('|') if x],
                     'la': [x for x in r['latin'].split('|') if x]})
     jdump(tetelek, os.path.join(ki, 'data', 'tetelek.json'))
-    jdump({'reszek': szerk, 'kesz': kesz, 'osszes': len(tetelek)}, os.path.join(ki, 'data', 'szerkezet.json'))
+    jdump({'reszek': szerk, 'kesz': kesz, 'osszes': len(tetelek), 'manuale': van_manuale},
+          os.path.join(ki, 'data', 'szerkezet.json'))
     jdump(tsz, os.path.join(ki, 'data', 'targyszotar.json'))
 
     pf = ki.rstrip('/') + '_pagefind'
