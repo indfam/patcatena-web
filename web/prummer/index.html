@@ -60,6 +60,8 @@
   .bovebben { font: 400 .9rem/1.5 var(--sans); margin: 0 0 1rem; padding: .5rem .75rem; border-left: 3px solid var(--vonal); }
   .la.manuale p { margin: 0 0 .6rem; }
   .la.manuale p.jegyzet { font-size: .85rem; color: var(--halvany); }
+  .fej p:has(+ .letoltes) { margin-bottom: .4rem; }
+  .fej .letoltes { font: 400 .95rem/1.5 var(--sans); font-style: normal; margin: 0 0 1.5rem; }
   .allapot { font: 400 .85rem/1.5 var(--sans); color: var(--halvany); margin: .25rem 0 0; }
   @media (max-width: 640px) { .ket-hasab { grid-template-columns: 1fr; gap: .5rem; } }
 </style>
@@ -70,6 +72,9 @@
     <h1><a href="#">Prümmer: Vademecum theologiae moralis</a></h1>
     <p>Dominicus M. Prümmer domonkos teológus erkölcsteológiai kézikönyve a latin szöveggel és magyar fordítással,
     a könyv margószámai szerint. A keresés magyarul és latinul is működik.</p>
+    <p class="letoltes">Aki a magyar fordítást egyben szeretné olvasni, letöltheti:
+    <a href="prummer_vademecum_hu.pdf" download>PDF</a> (nyomtatáshoz, képernyőre) ·
+    <a href="prummer_vademecum_hu.epub" download>EPUB</a> (e-könyv-olvasóra, telefonra).</p>
   </header>
 
   <nav class="mod" role="tablist" aria-label="Keresés módja">
@@ -117,8 +122,7 @@
   <footer class="lab">
     <p>Forrás: Dominicus M. Prümmer O.P., Vademecum theologiae moralis in usum examinandorum et confessariorum, ed. 5., ed. Engelbertus M. Münch O.P.
     (Freiburg im Breisgau: Herder, 1941), a librinostri.com szkennelése alapján. A latin szöveg gépi szövegfelismerésből (OCR)
-    készült és kézzel javított; ahol a fordítás még nem készült el, a javítatlan gépi szöveg áll, ezért ott hibák lehetnek.
-    A magyar fordítás saját, nem hivatalos. A hivatkozott kánonok az 1917-es Egyházi Törvénykönyvre (CIC) vonatkoznak.
+    készült és kézzel javított. A magyar fordítás saját, nem hivatalos. A hivatkozott kánonok az 1917-es Egyházi Törvénykönyvre (CIC) vonatkoznak.
     Idézéskor a nyomtatott kiadást ellenőrizze.</p>
   </footer>
 </div>
