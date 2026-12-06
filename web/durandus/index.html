@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durandus: Rationale divinorum officiorum</title>
+<meta name="description" content="Guillelmus Durandus: Rationale divinorum officiorum – a középkori liturgiamagyarázat magyar fordítása könyvek, fejezetek és bekezdések szerint, kereshetően.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=__VERZIO__">
+<style>
+  .fejezet { border-top: 1px solid var(--vonal); padding: 1.25rem 0; }
+  .ut { font: 400 .85rem/1.5 var(--sans); color: var(--halvany); margin: 0 0 .5rem; }
+  .ut a { color: var(--halvany); }
+  .fejezetcim { font: 600 1.15rem/1.35 var(--sans); margin: 0 0 1rem; }
+  .bek { margin: 0 0 1rem; line-height: 1.65; }
+  .bek .sz { font: 700 .9rem/1 var(--sans); color: var(--rubrika); text-decoration: none; margin-right: .4rem; }
+  .bek.jelolt { background: var(--mezo); box-shadow: 0 0 0 .5rem var(--mezo); border-radius: 2px; }
+  .lapozo { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .lapozo a { font: 600 .9rem/1 var(--sans); color: var(--tinta); border: 1px solid var(--vonal); border-radius: 3px;
+    padding: .55rem .8rem; text-decoration: none; }
+  .fa .konyv { font: 600 1rem/1.4 var(--sans); margin: 1.1rem 0 .3rem; }
+  .fa .fej { font: 400 .97rem/1.5 var(--sans); margin: .1rem 0 .1rem 1.1rem; }
+  .fa .tart { font: 400 .8rem/1 var(--sans); color: var(--halvany); margin-left: .35rem; }
+  .talalat { padding: .8rem 0; border-bottom: 1px solid var(--vonal); }
+  .talalat h4 { margin: 0 0 .2rem; font: 600 1rem/1.35 var(--sans); }
+  .talalat h4 span { font-weight: 400; color: var(--halvany); font-size: .85rem; }
+  .talalat p { margin: 0; font-size: .95rem; line-height: 1.55; }
+  .talalat mark { background: var(--jelolo); color: inherit; }
+  .allapot { font: 400 .85rem/1.5 var(--sans); color: var(--halvany); margin: .25rem 0 0; }
+  .fej p:has(+ .letoltes) { margin-bottom: .4rem; }
+  .fej .letoltes { font: 400 .95rem/1.5 var(--sans); font-style: normal; margin: 0 0 1.5rem; }
+</style>
+</head>
+<body>
+<div class="lap">
+  <header class="fej">
+    <h1><a href="#">Durandus: Rationale divinorum officiorum</a></h1>
+    <p>Durandus Vilmos mende-i püspök (†1296) nagy liturgiamagyarázata – a templom, a szent ruhák, a mise, a zsolozsma
+    és az egyházi év jelképes értelme – magyar fordításban, könyvek, fejezetek és bekezdések szerint.</p>
+    <p class="letoltes" id="letoltes" hidden>Aki a magyar fordítást egyben szeretné olvasni, letöltheti:
+    <a href="durandus_rationale_hu.pdf" download>PDF</a> (nyomtatáshoz, képernyőre) ·
+    <a href="durandus_rationale_hu.epub" download>EPUB</a> (e-könyv-olvasóra, telefonra).</p>
+  </header>
+
+  <nav class="mod" role="tablist" aria-label="Keresés módja">
+    <button role="tab" id="tab-tartalom" aria-controls="panel-tartalom" aria-selected="true">Tartalom</button>
+    <button role="tab" id="tab-szoveg" aria-controls="panel-szoveg" aria-selected="false">Keresés a szövegben</button>
+  </nav>
+
+  <section id="panel-tartalom" role="tabpanel" aria-labelledby="tab-tartalom">
+    <p class="tipp">A mű nyolc könyvre, azok fejezetekre és számozott bekezdésekre oszlanak. Egy fejezetre kattintva megnyílik a szövege.</p>
+    <p class="allapot" id="allapot"></p>
+    <div id="fa" class="fa"></div>
+  </section>
+
+  <section id="panel-szoveg" role="tabpanel" aria-labelledby="tab-szoveg" hidden>
+    <form id="urlap-szoveg" class="urlap">
+      <label class="szeles">Keresett szavak
+        <input id="kerdes" required placeholder="pl. harang, stóla, tömjén, oltár, advent" autocomplete="off">
+      </label>
+      <label>Könyv
+        <select id="skonyv"><option value="">mind</option></select>
+      </label>
+      <button type="submit">Keresés</button>
+    </form>
+    <p class="tipp">A magyar fordításban keres. Több szó esetén mindegyiknek szerepelnie kell.</p>
+  </section>
+
+  <main id="eredmeny" aria-live="polite"></main>
+
+  <footer class="lab">
+    <p>Guillelmus Durandus (Durandus Vilmos, Mende püspöke), Rationale divinorum officiorum (1286 k.). A fordítás alapja a
+    Corpus Christianorum kritikai kiadása (CCCM 140, ed. A. Davril – T. M. Thibodeau, Turnhout: Brepols, 1995) és – ahol
+    abból nem állt rendelkezésre szöveg – a nápolyi kiadás (Neapoli: Josephus Dura, 1859). A bekezdések számozása a nápolyi
+    kiadásé, amely többnyire egyezik a kritikai kiadáséval. A magyar fordítás saját, nem hivatalos; idézéskor az eredetit
+    ellenőrizze.</p>
+  </footer>
+</div>
+<script src="du.js?v=__VERZIO__" type="module"></script>
+</body>
+</html>
