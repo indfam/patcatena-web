@@ -109,8 +109,17 @@ async function szakaszHtml(i, kiemelt = null) {
   }
   const ct = e[8] ? `<a href="${CT}${e[8].replace("#", ".html#")}" target="_blank" rel="noopener">latin szöveg: Corpus Thomisticum, ${esc(e[1] === "Jn" ? "Io." : e[1] === "Mk" ? "Mc." : e[1] === "Lk" ? "Lc." : "Mt.")} cap. ${e[2]} lectio ${esc(e[5])}</a>` : "";
   const idez = q.map((x, k) => {
-    const [kulcs, hu, ecim, en, lcim, la, kt, mg] = x;
+    const [kulcs, hu, ecim, en, lcim, la, kt, mg, sj] = x;
     const kv = kt ? `<a class="konyvtar" href="${KONYVTAR[kt[0]]}#u/${kt[1]}/${encodeURIComponent(kt[2])}" target="_blank" rel="noopener">Latin eredeti a könyvtárban: ${esc(kt[3])} ${esc(kt[2])}</a>` : "";
+    const dezso = mg ? `<details class="tszdoboz"><summary>Dezső István fordítása (1942)</summary>${bekezdesek(mg[0], "hu")}<p class="forrasjel">${dezsoJel(mg[2])}</p></details>` : "";
+    if (sj) {  // saját fordítás a latinból: ez a fő szöveg, az angol helyett
+      const torzs = la
+        ? `<div class="ket-hasab"><div><h3>Latin${lcim ? ` (${esc(lcim)})` : ""}</h3>${bekezdesek(la, "la")}</div><div><h3>Magyar</h3>${bekezdesek(sj[1], "hu")}</div></div>`
+        : bekezdesek(sj[1], "hu");
+      return `<div class="idezet${kiemelt && kiemelt === hu ? " kiem" : ""}" data-k="${k}">
+      <h4>${esc(sj[0])}</h4>${torzs}${dezso}
+      <div class="eszk"><button data-masol="${k}">Szöveg másolása</button>${kv}</div></div>`;
+    }
     const szovegek = la
       ? `<div class="ket-hasab"><div><h3>Latin${lcim ? ` (${esc(lcim)})` : ""}</h3>${bekezdesek(la, "la")}</div><div><h3>Angol</h3>${en ? bekezdesek(en, "en") : ""}</div></div>`
       : (en ? bekezdesek(en, "en") : `<p class="uzenet">Ehhez az idézethez az angol fordításban nincs megfelelő szöveg.</p>`);
@@ -134,7 +143,7 @@ async function szakaszHtml(i, kiemelt = null) {
     </div></article>`;
 }
 function bekot(gyoker, i, q) {
-  gyoker.querySelectorAll("[data-masol]").forEach((b) => b.onclick = () => { const x = q[+b.dataset.masol]; masol(b, x[5] || x[3]); });
+  gyoker.querySelectorAll("[data-masol]").forEach((b) => b.onclick = () => { const x = q[+b.dataset.masol]; masol(b, x[8] ? x[8][1] : (x[5] || x[3])); });
   gyoker.querySelectorAll("[data-lep]").forEach((b) => b.onclick = () => { location.hash = `#e/${E[+b.dataset.lep][0]}`; });
 }
 async function szakaszAblak(id) {
@@ -208,7 +217,7 @@ async function szovegKereses(q) {
   if ($("#sev").value) filters.evangelium = $("#sev").value;
   if ($("#sszerzo").value) filters.szerzo = $("#sszerzo").value;
   const r = await pagefind.search(q, { filters });
-  if (!r.results.length) { ki.innerHTML = `<p class="uzenet">Nincs találat erre: „${esc(q)}”. Az angol fordításban keres – próbálja angol szóval.</p>`; return; }
+  if (!r.results.length) { ki.innerHTML = `<p class="uzenet">Nincs találat erre: „${esc(q)}”. Próbálja más szóval; a még le nem fordított részeken angol szóval.</p>`; return; }
   ki.innerHTML = `<p class="osszegzes">${r.results.length} szakasz</p><div id="talalatok"></div><button class="tobb" id="tobb" hidden>További találatok</button>`;
   let n = 0;
   const lap = async () => {

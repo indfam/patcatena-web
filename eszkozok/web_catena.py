@@ -7,7 +7,7 @@ közzé), kapcsolat.tsv (az idézetek helye a könyvtár latin szövegeiben), sz
 Kimenet: index.html, ca.js, style.css, data/…, és <kimenet>_pagefind/0/ a Pagefind-indexhez.
 Használat: python3 eszkozok/web_catena.py _site/catena [--latin] ; bash eszkozok/web_pagefind.sh _site/catena
 """
-import csv, html, json, os, shutil, sys, time
+import csv, glob, html, json, os, shutil, sys, time
 from collections import defaultdict, Counter
 
 GY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,6 +58,11 @@ def main(ki, latin):
             x = [r['szoveg'], r['szerzo'], int(r['oldal']), r['vers']]
             if r['sorszam'] != '': hu_par[(r['id'], int(r['sorszam']))] = x
             elif r['id']: hu_tobb[r['id']].append(x)
+    # saját magyar fordítás a latinból: forditas/*.tsv (id, sorszam, cim, magyar)
+    sajat = {}
+    for f in sorted(glob.glob(os.path.join(C, 'forditas', '*.tsv'))):
+        for r in csv.DictReader(open(f, encoding='utf-8'), delimiter='\t'):
+            sajat[(r['id'], int(r['sorszam']))] = [r['cim'], r['magyar']]
     pf = ki.rstrip('/') + '_pagefind'
     if os.path.exists(pf): shutil.rmtree(pf)
     os.makedirs(os.path.join(pf, '0'))
@@ -67,8 +72,9 @@ def main(ki, latin):
         idez = []
         for s, p in enumerate(q):
             # [kulcs, magyar név, angol címke, angol szöveg, latin címke, latin szöveg, könyvtári hely]
-            idez.append([p[0], p[1], p[4], p[5], p[2] if latin else '', p[3] if latin else '', kapcs[r['id']].get(s),
-                         hu_par.get((r['id'], s))])
+            sj = sajat.get((r['id'], s))  # ha van saját fordítás, az angol szöveg nem kell
+            idez.append([p[0], p[1], p[4], '' if sj else p[5], p[2] if latin else '', p[3] if latin else '',
+                         kapcs[r['id']].get(s), hu_par.get((r['id'], s)), sj])
             for n in p[1].split(' / '):  # összevont idézetnél (pl. „Glossa / Pszeudo-Aranyszájú János”) mindkét szerző
                 szerzok[n] += 1
                 if not szerzo_egys[n] or szerzo_egys[n][-1] != i: szerzo_egys[n].append(i)
@@ -80,7 +86,8 @@ def main(ki, latin):
         hely = f"{r['evangelium']} {r['fejezet']},{r['vers_tol']}" + (f"–{r['vers_ig']}" if r['vers_ig'] != r['vers_tol'] else '')
         nevek = sorted({n for p in q for n in p[1].split(' / ')})
         szf = ''.join(f'<span data-pagefind-filter="szerzo:{html.escape(n)}"></span>' for n in nevek)
-        szoveg = ' '.join([r['ige_angol']] + [f'{p[1]} ({p[4]}): {p[5]}' for p in q]
+        szoveg = ' '.join([r['ige_angol']] + [(f'{x[8][0]}: {x[8][1]}' if x[8] else f'{p[1]} ({p[4]}): {p[5]}')
+                                              for p, x in zip(q, idez)]
                           + [x[7][0] for x in idez if x[7]] + [x[0] for x in hu_tobb.get(r['id'], [])])
         with open(os.path.join(pf, '0', f'{r["id"]}.html'), 'w', encoding='utf-8') as o:
             o.write(LAP.format(k=r['id'], cim=html.escape(hely), ev=EVNEV[r['evangelium']], szf=szf, t=html.escape(szoveg)))
@@ -97,6 +104,7 @@ def main(ki, latin):
         kal[r['konyv']][f"{r['fejezet']}:{r['vers']}"] = r['szoveg']
     for k, v in kal.items(): jdump(v, os.path.join(ki, 'data', 'kaldi', f'{k}.json'))
     jdump({'latin': bool(latin)}, os.path.join(ki, 'data', 'beall.json'))
+    print(f'saját magyar fordítás: {len(sajat)} idézet', file=sys.stderr)
     print(f'{len(sorok)} egység, {sum(szerzok.values())} idézet, {len(szerzok)} szerző, '
           f'{sum(len(v) for v in kapcs.values())} könyvtári kapcsolat ({forras}) -> {ki}', file=sys.stderr)
 
