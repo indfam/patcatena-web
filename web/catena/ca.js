@@ -188,7 +188,7 @@ function tartalom() {
 function fejezetLista(ev, fej) {
   const sor = E.map((e, i) => [e, i]).filter(([e]) => e[1] === ev && e[2] === +fej);
   $("#eredmeny").innerHTML = `<section class="egyseg"><h2 class="doknev">${EVNEV[ev]} evangéliuma, ${esc(fej)}. fejezet</h2>
-    <ul class="doklista">${sor.map(([e]) => `<li><span class="tart">${esc(helyCim(e))} · ${e[7]} idézet</span><a href="#e/${e[0]}">${esc(e[6].slice(0, 140) || helyCim(e))}${e[6].length > 140 ? "…" : ""}</a></li>`).join("")}</ul></section>`;
+    <ul class="doklista">${sor.map(([e]) => `<li><span class="tart">${esc(helyCim(e))} · ${e[7]} idézet</span><a href="#e/${e[0]}"${e[9] ? ` lang="hu"` : ` lang="en"`}>${esc((e[9] || e[6]).slice(0, 140) || helyCim(e))}${(e[9] || e[6]).length > 140 ? "…" : ""}</a></li>`).join("")}</ul></section>`;
 }
 
 // ---- Atyák ----

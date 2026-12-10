@@ -63,6 +63,11 @@ def main(ki, latin):
     for f in sorted(glob.glob(os.path.join(C, 'forditas', '*.tsv'))):
         for r in csv.DictReader(open(f, encoding='utf-8'), delimiter='\t'):
             sajat[(r['id'], int(r['sorszam']))] = [r['cim'], r['magyar']]
+    # a szakaszok evangéliumi igéje saját magyar fordításban (a Tartalom-lista címei): forditas/igek/<Ev>.tsv (id, ige)
+    ige_hu = {}
+    for f in sorted(glob.glob(os.path.join(GY, 'szovegek', 'catena', 'forditas', 'igek', '*.tsv'))):
+        for r in csv.DictReader(open(f, encoding='utf-8'), delimiter='\t'):
+            ige_hu[r['id']] = r['ige']
     pf = ki.rstrip('/') + '_pagefind'
     if os.path.exists(pf): shutil.rmtree(pf)
     os.makedirs(os.path.join(pf, '0'))
@@ -79,14 +84,14 @@ def main(ki, latin):
                 szerzok[n] += 1
                 if not szerzo_egys[n] or szerzo_egys[n][-1] != i: szerzo_egys[n].append(i)
         meta.append([r['id'], r['evangelium'], int(r['fejezet']), int(r['vers_tol']), int(r['vers_ig']), r['lectio'],
-                     r['ige_angol'], len(q), r['lat_hely']])
+                     r['ige_angol'], len(q), r['lat_hely'], ige_hu.get(r['id'], '')])
         darab.append({'q': idez, 'hu': hu_tobb.get(r['id'], [])})
         if len(darab) == DARAB:
             jdump(darab, os.path.join(ki, 'data', 'e', f'{i // DARAB}.json')); darab = []
         hely = f"{r['evangelium']} {r['fejezet']},{r['vers_tol']}" + (f"–{r['vers_ig']}" if r['vers_ig'] != r['vers_tol'] else '')
         nevek = sorted({n for p in q for n in p[1].split(' / ')})
         szf = ''.join(f'<span data-pagefind-filter="szerzo:{html.escape(n)}"></span>' for n in nevek)
-        szoveg = ' '.join([r['ige_angol']] + [(f'{x[8][0]}: {x[8][1]}' if x[8] else f'{p[1]} ({p[4]}): {p[5]}')
+        szoveg = ' '.join([ige_hu.get(r['id']) or r['ige_angol']] + [(f'{x[8][0]}: {x[8][1]}' if x[8] else f'{p[1]} ({p[4]}): {p[5]}')
                                               for p, x in zip(q, idez)]
                           + [x[7][0] for x in idez if x[7]] + [x[0] for x in hu_tobb.get(r['id'], [])])
         with open(os.path.join(pf, '0', f'{r["id"]}.html'), 'w', encoding='utf-8') as o:
