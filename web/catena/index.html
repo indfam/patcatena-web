@@ -77,6 +77,8 @@
   .fejlista { display: flex; flex-wrap: wrap; gap: .35rem; margin: .4rem 0 .6rem; }
   .fejlista a { font: 600 .9rem/1 var(--sans); border: 1px solid var(--vonal); border-radius: 3px; padding: .4rem .55rem; text-decoration: none; color: var(--tinta); }
   .fejlista a:hover { border-color: var(--rubrika); color: var(--rubrika); }
+  .fej p:has(+ .letoltes) { margin-bottom: .4rem; }
+  .fej .letoltes { font: 400 .95rem/1.5 var(--sans); font-style: normal; margin: 0 0 1.5rem; }
 </style>
 </head>
 <body>
@@ -85,6 +87,10 @@
     <h1><a href="#">Catena Aurea</a></h1>
     <p>Aquinói Szent Tamás „aranylánca”: az egyházatyák magyarázatai a négy evangélium minden szakaszához, egymás után fűzve.
     Keressen bibliai hely, atya vagy szavak szerint.</p>
+    <p class="letoltes">A magyar fordítás egyben is letölthető
+    <a href="catena_aurea_hu.pdf" download>PDF</a> (nyomtatáshoz, képernyőre) és
+    <a href="catena_aurea_hu.epub" download>EPUB</a> (e-könyv-olvasóra, telefonra) formátumban. Mivel a mű szövegében idővel
+    javítások történnek, célszerű frissíteni időnként a letöltött verziót.</p>
   </header>
 
   <nav class="mod" role="tablist" aria-label="Keresés módja">
