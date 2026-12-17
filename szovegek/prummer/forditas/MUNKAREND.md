@@ -8,7 +8,7 @@
   latin szöveg (OCR-hibák, dőlt szavak helyreállítva, élőfejek, oldalszámok, lábléc törölve), a `magyar` a saját fordítás.
 - Jelölések: `¶` = bekezdés; `[Caput II. De …]` / `[II. fejezet. …]` = a tétel szövegébe ékelt szerkezeti címek
   (ott, ahol a nyomtatványban állnak); lábjegyzet: `¹` a szövegben, a jegyzet a tétel végén `¶ ¹ …`.
-- Szóhasználat: actus humanus = emberi cselekedet; actus hominis = az ember cselekvése; advertentia = odafigyelés;
+- Szóhasználat: actus humanus = emberi cselekedet; actus hominis = az ember cselekvése; advertentia = odafigyelés; privilegium Paulinum = páli kiváltság (nem „pálos”);
   voluntarium = akaratlagos (mint minőség: akaratlagosság; volitum = akart, intentum = szándékolt); ignorantia vincibilis/invincibilis/crassa/affectata = legyőzhető/legyőzhetetlen/durva/szándékolt
   tudatlanság; elicitus/imperatus = kibocsátott/parancsolt; Principium = elv; Scholion = kiegészítés; Propositio = tétel;
   Praenotamen = előzetes megjegyzés; Nota = megjegyzés; Quaeres/Resp. = Kérdés/Felelet; Corollarium = következmény;
