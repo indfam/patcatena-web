@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Adatok és felület (Kommentár-kereső, Patrisztikus források keresője, Denzinger-, Wuest-, Catena-, Ott-, Prümmer- és Durandus-kereső)
+      - name: Adatok és felület (Kommentár-kereső, Patrisztikus források keresője, Denzinger-, Wuest-, Catena-, Ott-, Prümmer-, Durandus- és Lapide-kereső)
         run: |
           python3 eszkozok/web.py _site
           python3 eszkozok/web.py _site/forrasok --kor forras
@@ -35,6 +35,7 @@ jobs:
           python3 eszkozok/web_ott.py _site/ott
           python3 eszkozok/web_prummer.py _site/prummer
           python3 eszkozok/web_durandus.py _site/durandus
+          python3 eszkozok/web_lapide.py _site/lapide
       - name: Szöveges keresőindexek (Pagefind)
         run: |
           bash eszkozok/web_pagefind.sh _site
@@ -45,6 +46,7 @@ jobs:
           bash eszkozok/web_pagefind.sh _site/ott
           bash eszkozok/web_pagefind.sh _site/prummer
           bash eszkozok/web_pagefind.sh _site/durandus
+          bash eszkozok/web_pagefind.sh _site/lapide
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

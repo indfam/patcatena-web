@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornelius a Lapide: Commentaria in Scripturam Sacram</title>
+<meta name="description" content="Cornelius a Lapide nagy szentírás-kommentárja – a javított latin szöveg és magyar fordítása bibliai hely, fejezet és szavak szerint kereshetően.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=__VERZIO__">
+<style>
+  .fejezet { border-top: 1px solid var(--vonal); padding: 1.25rem 0; }
+  .ut { font: 400 .85rem/1.5 var(--sans); color: var(--halvany); margin: 0 0 .5rem; }
+  .fejezetcim { font: 600 1.2rem/1.35 var(--sans); margin: 0 0 .25rem; }
+  .egyseg { padding: 1rem 0 .4rem; border-top: 1px solid var(--vonal); scroll-margin-top: 1rem; }
+  .egyseg:first-of-type { border-top: 0; }
+  .egyseg.jelolt { background: var(--mezo); box-shadow: 0 0 0 .6rem var(--mezo); border-radius: 2px; }
+  .egyseg .hely { font: 700 .95rem/1.2 var(--sans); color: var(--rubrika); margin: 0 0 .6rem; display: flex; gap: .8rem;
+    align-items: baseline; flex-wrap: wrap; }
+  .egyseg .hely a { color: var(--rubrika); text-decoration: none; }
+  .sor { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; margin: 0 0 .7rem; }
+  .sor p { margin: 0; line-height: 1.62; }
+  .sor .la { font-size: .97rem; }
+  .sor .lap { font: 400 .75rem/1 var(--sans); color: var(--halvany); margin-right: .35rem; text-decoration: none; }
+  .sor .lap:hover { text-decoration: underline; }
+  .sor.cim p { font: 600 1rem/1.45 var(--sans); }
+  .sor.jegyzet p { font-size: .9rem; color: var(--halvany); }
+  .sor.lemma .hu::first-line, .sor.lemma .la::first-line { font-weight: 600; }
+  .csak-magyar .sor { grid-template-columns: 1fr; }
+  .csak-magyar .sor .la { display: none; }
+  .hasabfej { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; font: 600 .78rem/1.2 var(--sans);
+    color: var(--halvany); margin: .6rem 0 .2rem; }
+  .csak-magyar .hasabfej { display: none; }
+  .kapcsolo { font: 400 .9rem/1.4 var(--sans); color: var(--halvany); display: inline-flex; gap: .4rem; align-items: center;
+    margin: .2rem 0 .4rem; }
+  .lapozo { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .lapozo a { font: 600 .9rem/1 var(--sans); color: var(--tinta); border: 1px solid var(--vonal); border-radius: 3px;
+    padding: .55rem .8rem; text-decoration: none; }
+  .fa .konyv { font: 600 1.05rem/1.4 var(--sans); margin: 1.2rem 0 .3rem; }
+  .fa .konyv span { font-weight: 400; font-style: italic; color: var(--halvany); font-family: var(--serif); margin-left: .4rem; }
+  .fa .fejsor { font: 400 .97rem/1.6 var(--sans); margin: .1rem 0 .1rem 1.1rem; display: flex; flex-wrap: wrap; gap: .2rem .9rem; }
+  .fa .fejsor a { white-space: nowrap; }
+  .fa details { margin: .1rem 0 .1rem 1.1rem; }
+  .fa summary { cursor: pointer; font: 400 .97rem/1.6 var(--sans); }
+  .fa .egys { font: 400 .92rem/1.45 var(--serif); margin: .15rem 0 .15rem 1.2rem; }
+  .talalat { padding: .8rem 0; border-bottom: 1px solid var(--vonal); }
+  .talalat h4 { margin: 0 0 .2rem; font: 600 1rem/1.35 var(--sans); }
+  .talalat h4 span { font-weight: 400; color: var(--halvany); font-size: .85rem; }
+  .talalat p { margin: 0; font-size: .95rem; line-height: 1.55; }
+  .talalat mark { background: var(--jelolo); color: inherit; }
+  .allapot { font: 400 .85rem/1.5 var(--sans); color: var(--halvany); margin: .25rem 0 0; }
+  @media (max-width: 640px) {
+    .sor { grid-template-columns: 1fr; gap: .35rem; }
+    .sor .la { order: 2; font-size: .92rem; color: var(--halvany); }
+    .hasabfej { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="lap">
+  <header class="fej">
+    <h1><a href="#">Cornelius a Lapide: Commentaria in Scripturam Sacram</a></h1>
+    <p>Cornelius a Lapide jezsuita (†1637) nagy szentírás-magyarázata – a szó szerinti és a lelki értelem, az egyházatyák és
+    a régi írók tanúságával – a javított latin szöveggel és magyar fordítással, bibliai helyek szerint.</p>
+  </header>
+
+  <nav class="mod" role="tablist" aria-label="Keresés módja">
+    <button role="tab" id="tab-hely" aria-controls="panel-hely" aria-selected="true">Bibliai hely</button>
+    <button role="tab" id="tab-tartalom" aria-controls="panel-tartalom" aria-selected="false">Tartalom</button>
+    <button role="tab" id="tab-szoveg" aria-controls="panel-szoveg" aria-selected="false">Keresés a szövegben</button>
+  </nav>
+
+  <section id="panel-hely" role="tabpanel" aria-labelledby="tab-hely">
+    <form id="urlap-hely" class="urlap">
+      <label>Könyv
+        <select id="hkonyv"></select>
+      </label>
+      <label>Fejezet, vers
+        <input id="hvers" required placeholder="pl. 16,21" autocomplete="off" inputmode="decimal">
+      </label>
+      <button type="submit">Megnyitás</button>
+    </form>
+    <p class="tipp">A vers magyarázatát nyitja meg a fejezet többi részével együtt. Ha a versnek nincs külön magyarázata, az előtte
+    álló, több verset együtt tárgyaló részt mutatja.</p>
+  </section>
+
+  <section id="panel-tartalom" role="tabpanel" aria-labelledby="tab-tartalom" hidden>
+    <p class="tipp">Könyvek és fejezetek; egy fejezetre kattintva megnyílik a teljes magyarázata. A fejezetszám melletti nyílra
+    kattintva a fejezet egyes részei is láthatók.</p>
+    <div id="fa" class="fa"></div>
+  </section>
+
+  <section id="panel-szoveg" role="tabpanel" aria-labelledby="tab-szoveg" hidden>
+    <form id="urlap-szoveg" class="urlap">
+      <label class="szeles">Keresett szavak
+        <input id="kerdes" required placeholder="pl. engesztelés, bakkecske, Origenész, azazel, sacrificium" autocomplete="off">
+      </label>
+      <label>Könyv
+        <select id="skonyv"><option value="">mind</option></select>
+      </label>
+      <button type="submit">Keresés</button>
+    </form>
+    <p class="tipp">A magyar fordításban és a latin szövegben keres. Több szó esetén mindegyiknek szerepelnie kell.</p>
+  </section>
+
+  <p class="allapot" id="allapot"></p>
+  <label class="kapcsolo"><input type="checkbox" id="latin" checked> Latin szöveg mellette</label>
+
+  <main id="eredmeny" aria-live="polite"></main>
+
+  <footer class="lab">
+    <p>Cornelius a Lapide S.J., Commentaria in Scripturam Sacram, tomus II: In Leviticum, Numeros, Deuteronomium
+    (Parisiis: Ludovicus Vivès, 1868; a lapszámok – pl. 109a = 109. oldal bal hasábja – erre a kiadásra utalnak, és a
+    lapkép-linkek az archive.org szkennelt példányára vezetnek). A latin szöveg gépi szövegfelismerésből készült, a
+    lapképpel egyeztetve javítva; a nyomtatás saját hibái a latinban megmaradtak, helyesbítésük a magyar szövegben áll.
+    A magyar szöveg gépi fordítás; idézéskor az eredetit ellenőrizze.</p>
+  </footer>
+</div>
+<script src="la.js?v=__VERZIO__" type="module"></script>
+</body>
+</html>
