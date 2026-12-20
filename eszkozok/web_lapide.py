@@ -16,13 +16,14 @@ L = os.path.join(GY, 'szovegek', 'lapide')
 KOTETEK = {'v01': ('commentariainscr01lapi', None), 'v02': ('commentariainscr02lapi_0', 32),
            'v03': ('commentariainscr03lapi_0', None)}
 KONYVEK = [  # kód, magyar név, latin név, kötet
+    ('Elo1', 'Az I. kötet bevezető anyaga', 'Prolegomena', 'v01'),
     ('Gen', 'Teremtés könyve', 'Genesis', 'v01'), ('Ex', 'Kivonulás könyve', 'Exodus', 'v01'),
     ('Lev', 'Leviták könyve', 'Leviticus', 'v02'), ('Num', 'Számok könyve', 'Numeri', 'v02'),
     ('Deut', 'Második törvénykönyv', 'Deuteronomium', 'v02'),
     ('Jos', 'Józsue könyve', 'Josue', 'v03'), ('Jdc', 'Bírák könyve', 'Judicum', 'v03'), ('Ruth', 'Rut könyve', 'Ruth', 'v03'),
     ('1Reg', 'Sámuel első könyve (1 Királyok)', 'I Regum', 'v03'), ('2Reg', 'Sámuel második könyve (2 Királyok)', 'II Regum', 'v03'),
     ('3Reg', 'Királyok első könyve (3 Királyok)', 'III Regum', 'v03')]
-SZIT = {'Gen': 'Ter', 'Ex': 'Kiv', 'Lev': 'Lev', 'Num': 'Szám', 'Deut': 'MTörv', 'Jos': 'Józs', 'Jdc': 'Bír', 'Ruth': 'Rut',
+SZIT = {'Elo1': 'I. kötet', 'Gen': 'Ter', 'Ex': 'Kiv', 'Lev': 'Lev', 'Num': 'Szám', 'Deut': 'MTörv', 'Jos': 'Józs', 'Jdc': 'Bír', 'Ruth': 'Rut',
         '1Reg': '1Sám', '2Reg': '2Sám', '3Reg': '1Kir'}
 LAP = ('<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>{cim}</title></head><body>'
        '<div data-pagefind-body data-pagefind-meta="cim:{cim}"><p>{hu}</p><p>{la}</p></div>'
@@ -36,6 +37,9 @@ def fejkulcs(f):
 def cimke(egys):
     """Az egység rövid címe a Tartalomhoz: az első lemma magyar szövegéből (a vulgátaidézet), vagy a fejezet eleje."""
     k, f, v = egys['h'].split('.')
+    if k.startswith('Elo'):
+        s = egys['s'][0]['hu']
+        return s[:110] + ('…' if len(s) > 110 else '')
     if f == '0':
         return 'Bevezetés (Argumentum)'
     if f == 'dox':
@@ -66,6 +70,8 @@ def beolvas():
             m = hu.get((r['hely'], r['bek']))
             if m is None:
                 continue
+            if r['hely'].startswith('Elo.'):   # a kötet bevezető anyaga (Elo.N) → Elo<kötet>.0.N
+                r['hely'] = f"Elo{int(kotet[1:])}.0.{r['hely'][4:]}"
             e = egysegek.setdefault(r['hely'], {'h': r['hely'], 'kotet': kotet, 's': []})
             e['s'].append({'t': r['tipus'], 'lap': r['lap'], 'la': r['latin'], 'hu': m})
     return egysegek
@@ -109,7 +115,13 @@ def main(ki):
         for F in K['f']:
             adat = [{'h': e['h'], 's': egysegek[e['h']]['s']} for e in F['e']]
             json.dump(adat, open(os.path.join(ki, 'data', f"{K['k']}_{F['f']}.json"), 'w', encoding='utf-8'), ensure_ascii=False)
-    json.dump({'konyvek': konyvek, 'db': len(hk), 'kotetek': {k: {'ia': v[0], 'eltolas': v[1]} for k, v in KOTETEK.items()}},
+    terkep = {}
+    for k in KOTETEK:
+        tf = os.path.join(L, k, 'lapterkep.tsv')
+        if os.path.exists(tf):
+            terkep[k] = {r['lap']: int(r['n']) for r in csv.DictReader(open(tf, encoding='utf-8'), delimiter='\t')}
+    json.dump({'konyvek': konyvek, 'db': len(hk), 'kotetek': {k: {'ia': v[0], 'eltolas': v[1], 'terkep': terkep.get(k)}
+                                                              for k, v in KOTETEK.items()}},
               open(os.path.join(ki, 'data', 'szerkezet.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     pf = ki.rstrip('/') + '_pagefind'
     if os.path.exists(pf):
@@ -120,7 +132,7 @@ def main(ki):
         e = egysegek[h]
         k, f, v = h.split('.')
         K = nevek[k]
-        hely = f"{K['szit']} – bevezetés" if f == '0' else (f"{K['szit']} – doxologia" if f == 'dox' else
+        hely = f"{K['szit']} – bevezető anyag, {v}." if k.startswith('Elo') else f"{K['szit']} – bevezetés" if f == '0' else (f"{K['szit']} – doxologia" if f == 'dox' else
                                                            (f"{K['szit']} {f}. fejezet" if v == '0' else f"{K['szit']} {f},{v}"))
         cim = f"{hely} · {cimke(e)}"
         with open(os.path.join(pf, '0', f"{h}.html"), 'w', encoding='utf-8') as o:

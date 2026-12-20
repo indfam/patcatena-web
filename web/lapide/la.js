@@ -31,16 +31,19 @@ $("#latin").onchange = () => { tarol.set("lapide-latin", $("#latin").checked ? "
 latinAllit(tarol.get("lapide-latin") !== "0");
 
 const konyv = (k) => SZ.konyvek.find((x) => x.k === k);
-const fejNev = (K, f) => f === "0" ? `${K.nev} – bevezetés` : f === "dox" ? `${K.nev} – doxologia` : `${K.nev}, ${f}. fejezet`;
+const fejNev = (K, f) => K.k.startsWith("Elo") ? K.nev : f === "0" ? `${K.nev} – bevezetés` : f === "dox" ? `${K.nev} – doxologia` : `${K.nev}, ${f}. fejezet`;
 const helyNev = (h) => {
   const [k, f, v] = h.split("."); const K = konyv(k);
+  if (K.k.startsWith("Elo")) return `${K.szit} – bevezető anyag, ${v}.`;
   if (f === "0") return `${K.szit} – bevezetés`; if (f === "dox") return `${K.szit} – doxologia`;
   return v === "0" ? `${K.szit} ${f}. fejezet` : `${K.szit} ${f},${v}`;
 };
 function lapLink(kotet, lap) {
-  const K = SZ.kotetek[kotet]; const m = /^(\d+)([ab]?)$/.exec(lap || "");
-  if (!K || K.eltolas == null || !m) return `<span class="lap">${esc(lap || "")}</span>`;
-  const n = +m[1] + K.eltolas;
+  const K = SZ.kotetek[kotet]; const m = /^([0-9]+|[ivxlc]+)([ab]?)$/.exec(lap || "");
+  let n = null;
+  if (K && m && K.terkep && K.terkep[m[1]] != null) n = K.terkep[m[1]];
+  else if (K && m && K.eltolas != null && /^[0-9]+$/.test(m[1])) n = +m[1] + K.eltolas;
+  if (n == null) return `<span class="lap">${esc(lap || "")}</span>`;
   return `<a class="lap" href="https://archive.org/details/${K.ia}/page/n${n}/mode/1up" target="_blank" rel="noopener"
     title="A nyomtatott lap képe (archive.org)">${esc(lap)}</a>`;
 }
@@ -48,7 +51,7 @@ function lapLink(kotet, lap) {
 function fa() {
   $("#fa").innerHTML = SZ.konyvek.map((K) => `<p class="konyv">${esc(K.nev)}<span>${esc(K.lat)}</span></p>` +
     K.f.map((F) => {
-      const nev = F.f === "0" ? "Bevezetés (Argumentum)" : F.f === "dox" ? "Doxologia" : `${F.f}. fejezet`;
+      const nev = K.k.startsWith("Elo") ? "Ajánlás, jóváhagyások, Lapide élete, bevezetők, kánonok" : F.f === "0" ? "Bevezetés (Argumentum)" : F.f === "dox" ? "Doxologia" : `${F.f}. fejezet`;
       const egys = F.e.length > 1 ? F.e.map((e) => `<p class="egys"><a href="#e/${e.h}">${esc(e.c)}</a></p>`).join("") : "";
       return egys ? `<details><summary><a href="#f/${K.k}/${F.f}">${nev}</a></summary>${egys}</details>`
         : `<p class="fejsor"><a href="#f/${K.k}/${F.f}">${nev}</a></p>`;
