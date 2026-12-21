@@ -18,5 +18,335 @@
 "keszult": "2026-12-21 09:59 UTC",
 "valaszok": [],
 "tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 4,
+"fajl": "v02/Num_04.json",
+"kerdesek": 24,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 5,
+"fajl": "v02/Num_05.json",
+"kerdesek": 36,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 6,
+"fajl": "v02/Num_06.json",
+"kerdesek": 34,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 7,
+"fajl": "v02/Num_07.json",
+"kerdesek": 26,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 8,
+"fajl": "v02/Num_08.json",
+"kerdesek": 40,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 9,
+"fajl": "v02/Num_09.json",
+"kerdesek": 24,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 10,
+"fajl": "v02/Num_10.json",
+"kerdesek": 53,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 11,
+"fajl": "v02/Num_11.json",
+"kerdesek": 96,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 12,
+"fajl": "v02/Num_12.json",
+"kerdesek": 34,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 13,
+"fajl": "v02/Num_13.json",
+"kerdesek": 117,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 14,
+"fajl": "v02/Num_14.json",
+"kerdesek": 35,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 15,
+"fajl": "v02/Num_15.json",
+"kerdesek": 37,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 16,
+"fajl": "v02/Num_16.json",
+"kerdesek": 87,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 17,
+"fajl": "v02/Num_17.json",
+"kerdesek": 39,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 18,
+"fajl": "v02/Num_18.json",
+"kerdesek": 99,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 19,
+"fajl": "v02/Num_19.json",
+"kerdesek": 45,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 20,
+"fajl": "v02/Num_20.json",
+"kerdesek": 39,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 21,
+"fajl": "v02/Num_21.json",
+"kerdesek": 128,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 22,
+"fajl": "v02/Num_22.json",
+"kerdesek": 64,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 23,
+"fajl": "v02/Num_23.json",
+"kerdesek": 96,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 24,
+"fajl": "v02/Num_24.json",
+"kerdesek": 116,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 25,
+"fajl": "v02/Num_25.json",
+"kerdesek": 120,
+"keszult": "2026-12-21 10:17 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 26,
+"fajl": "v02/Num_26.json",
+"kerdesek": 0,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 27,
+"fajl": "v02/Num_27.json",
+"kerdesek": 14,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 28,
+"fajl": "v02/Num_28.json",
+"kerdesek": 76,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 29,
+"fajl": "v02/Num_29.json",
+"kerdesek": 0,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 30,
+"fajl": "v02/Num_30.json",
+"kerdesek": 13,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 31,
+"fajl": "v02/Num_31.json",
+"kerdesek": 28,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 32,
+"fajl": "v02/Num_32.json",
+"kerdesek": 53,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 33,
+"fajl": "v02/Num_33.json",
+"kerdesek": 51,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 34,
+"fajl": "v02/Num_34.json",
+"kerdesek": 19,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 35,
+"fajl": "v02/Num_35.json",
+"kerdesek": 114,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
+},
+{
+"kotet": "v02",
+"konyv": "Num",
+"fejezet": 36,
+"fajl": "v02/Num_36.json",
+"kerdesek": 70,
+"keszult": "2026-12-21 10:18 UTC",
+"valaszok": [],
+"tiszta": false
 }
 ]
