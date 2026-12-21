@@ -62,8 +62,10 @@
 "fajl": "v02/Num_07.json",
 "kerdesek": 26,
 "keszult": "2026-12-21 10:17 UTC",
-"valaszok": [],
-"tiszta": false
+"valaszok": [
+"Num_07_valasz_202612211222.tsv"
+],
+"tiszta": true
 },
 {
 "kotet": "v02",
