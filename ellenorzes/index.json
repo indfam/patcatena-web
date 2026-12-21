@@ -26,8 +26,10 @@
 "fajl": "v02/Num_04.json",
 "kerdesek": 24,
 "keszult": "2026-12-21 10:17 UTC",
-"valaszok": [],
-"tiszta": false
+"valaszok": [
+"Num_04_valasz_202612211052.tsv"
+],
+"tiszta": true
 },
 {
 "kotet": "v02",
@@ -36,8 +38,10 @@
 "fajl": "v02/Num_05.json",
 "kerdesek": 36,
 "keszult": "2026-12-21 10:17 UTC",
-"valaszok": [],
-"tiszta": false
+"valaszok": [
+"Num_05_valasz_202612211155.tsv"
+],
+"tiszta": true
 },
 {
 "kotet": "v02",
