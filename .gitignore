@@ -1,3 +1,6 @@
 _site/
 _site_pagefind/
 node_modules/
+szovegek/lapide/forras/
+szovegek/lapide/munka/*_harom/
+__pycache__/
