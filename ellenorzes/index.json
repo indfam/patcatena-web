@@ -211,8 +211,10 @@
 "fajl": "v02/Num_19.json",
 "kerdesek": 45,
 "keszult": "2026-12-21 10:17 UTC",
-"valaszok": [],
-"tiszta": false
+"valaszok": [
+"Num_19_valasz_202612212108.tsv"
+],
+"tiszta": true
 },
 {
 "kotet": "v02",
