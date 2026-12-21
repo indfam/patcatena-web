@@ -51,6 +51,8 @@ jobs:
       - name: Előkészítés
         env:
           LAPIDE_KIVAGAS: "0"
+          OMP_THREAD_LIMIT: "1"
+          PYTHONUNBUFFERED: "1"
           KONYV: ${{ inputs.konyv }}
           FEJEZETEK: ${{ inputs.fejezetek }}
           KOTET: ${{ inputs.kotet }}

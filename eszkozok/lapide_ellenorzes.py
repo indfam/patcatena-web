@@ -17,7 +17,7 @@ ez a szkript csak összefogja, és az eredményt az ellenőrző lapnak szóló J
   atvesz <patcatena-web klón> <Könyv> <fejezetek> [--kotet v02]
       A GitHubon készült vázlat, döntések és tiszta szöveg átmásolása a helyi munka/<kötet>_harom/ mappába.
 """
-import datetime, glob, json, os, re, shutil, sys
+import datetime, glob, json, os, re, shutil, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -98,14 +98,22 @@ def index():
 
 
 def elokeszit(konyv, fejek, kotet='v02', P=4):
+    os.environ.setdefault('OMP_THREAD_LIMIT', '1')   # a párhuzamos Tesseract-futások ne versengjenek a magokért
     LO.letolt([ELOTAG[konyv]])
     LO.kinyer()
+    print('lapide.org kész', file=sys.stderr, flush=True)
     lev = set()
     for f in fejek:
         L, elt = H.lapok(konyv, f, kotet)
         lev |= {p + elt for p in L}
+    t0 = time.time()
+    def egy(n):
+        H.kep(kotet, n)
+        t1 = time.time(); H.ocr_level(kotet, n)
+        print(f'  levél {n}: OCR {time.time() - t1:.0f} mp (eddig {time.time() - t0:.0f} mp)', file=sys.stderr, flush=True)
+    print(f'{len(lev)} levél: {sorted(lev)}', file=sys.stderr, flush=True)
     with ThreadPoolExecutor(P) as ex:
-        list(ex.map(lambda n: H.ocr_level(kotet, n), sorted(lev)))
+        list(ex.map(egy, sorted(lev)))
     for f in fejek:
         H.vazlat(konyv, f, kotet)
         print(f'{konyv} {f}: {export(konyv, f, kotet)} kérdés az ellenőrző lapra', file=sys.stderr)
