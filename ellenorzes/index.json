@@ -122,8 +122,10 @@
 "fajl": "v02/Num_12.json",
 "kerdesek": 34,
 "keszult": "2026-12-21 10:17 UTC",
-"valaszok": [],
-"tiszta": false
+"valaszok": [
+"Num_12_valasz_202612211341.tsv"
+],
+"tiszta": true
 },
 {
 "kotet": "v02",
