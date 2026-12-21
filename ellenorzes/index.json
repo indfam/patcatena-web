@@ -98,8 +98,10 @@
 "fajl": "v02/Num_10.json",
 "kerdesek": 53,
 "keszult": "2026-12-21 10:17 UTC",
-"valaszok": [],
-"tiszta": false
+"valaszok": [
+"Num_10_valasz_202612211305.tsv"
+],
+"tiszta": true
 },
 {
 "kotet": "v02",
