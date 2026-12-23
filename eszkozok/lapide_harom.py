@@ -24,8 +24,10 @@ import lapide_org as LO
 
 GY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LD = os.path.join(GY, 'szovegek', 'lapide')
-KOTET = {'v02': ('commentariainscr02lapi_0', 32, '26')}   # archive.org azonosító, lapeltolás, zip-könyvtár
-URL = ('https://ia800601.us.archive.org/BookReader/BookReaderImages.php?zip=/{z}/items/{a}/{a}_jp2.zip'
+KOTET = {'v02': ('commentariainscr02lapi_0', 32, '26'),   # archive.org azonosító, lapeltolás, zip-könyvtár[, tárhely]
+         'v15': ('commentariainscr15lapi', 16, '0', 'ia800709'),
+         'v16': ('commentariainscr16lapi', 0, '2', 'ia802805')}
+URL = ('https://{s}.us.archive.org/BookReader/BookReaderImages.php?zip=/{z}/items/{a}/{a}_jp2.zip'
        '&file={a}_jp2/{a}_{n:04d}.jp2&id={a}&scale=1&rotate=0')
 FEJ = re.compile(r'^(LEVITICUM|NUMERI|DEUTERONOMIUM|COMMENTARIA|CAP\.?|IN|LEV|NUM|DEUT)', re.I)
 
@@ -38,7 +40,7 @@ def norm(w):
 
 def lapok(konyv, fej, kotet):
     """A fejezet nyers egységeinek nyomtatott lapjai → levélszámok."""
-    a, elt, z = KOTET[kotet]
+    a, elt, z = KOTET[kotet][:3]
     L = set()
     for r in nyers_sorok(konyv, fej, kotet):
         m = re.match(r'(\d+)([ab])', r[3])
@@ -47,11 +49,12 @@ def lapok(konyv, fej, kotet):
 
 
 def kep(kotet, n):
-    a, elt, z = KOTET[kotet]
+    a, elt, z = KOTET[kotet][:3]
+    srv = KOTET[kotet][3] if len(KOTET[kotet]) > 3 else 'ia800601'
     d = os.path.join(LD, 'forras', f'lapkep_{kotet}'); os.makedirs(d, exist_ok=True)
     f = os.path.join(d, f'l{n:04d}.jpg')
     if not os.path.exists(f) or os.path.getsize(f) < 10000:
-        with urllib.request.urlopen(URL.format(a=a, z=z, n=n), timeout=120) as r:
+        with urllib.request.urlopen(URL.format(a=a, z=z, n=n, s=srv), timeout=120) as r:
             open(f, 'wb').write(r.read())
     return f
 
@@ -930,9 +933,11 @@ def rogzit(konyv, fej, kotet='v02'):
     R = [r for r in R if len(r) == 5 and r[0] != 'hely' and r[4].strip()]
     # lábjegyzet („(1) Hebr. …”) a jelét tartalmazó sor után, annak egységébe
     k = 0
+    kesz = set()
     while k < len(R):
         m = re.match(r'\((\d)\)\s+[^\W\d]', R[k][4])
-        if m and not getattr(R[k], 'kesz', False):
+        if m and id(R[k]) not in kesz:
+            kesz.add(id(R[k]))
             jel = f'({m.group(1)})'
             j = next((j for j in range(k - 1, max(-1, k - 30), -1) if jel in R[j][4] and not R[j][4].startswith(jel)), None)
             r = R.pop(k)

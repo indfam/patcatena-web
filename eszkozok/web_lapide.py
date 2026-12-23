@@ -14,7 +14,8 @@ GY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L = os.path.join(GY, 'szovegek', 'lapide')
 # kötet → archive.org-azonosító és a nyomtatott lapszám → lapsorszám eltolás (a lapkép-linkhez)
 KOTETEK = {'v01': ('commentariainscr01lapi', None), 'v02': ('commentariainscr02lapi_0', 32),
-           'v03': ('commentariainscr03lapi_0', None)}
+           'v03': ('commentariainscr03lapi_0', None), 'v15': ('commentariainscr15lapi', 16),
+           'v16': ('commentariainscr16lapi', None)}
 KONYVEK = [  # kód, magyar név, latin név, kötet
     ('Elo1', 'Az I. kötet bevezető anyaga', 'Prolegomena', 'v01'),
     ('Gen', 'Teremtés könyve', 'Genesis', 'v01'), ('Ex', 'Kivonulás könyve', 'Exodus', 'v01'),
@@ -22,9 +23,12 @@ KONYVEK = [  # kód, magyar név, latin név, kötet
     ('Deut', 'Második törvénykönyv', 'Deuteronomium', 'v02'),
     ('Jos', 'Józsue könyve', 'Josue', 'v03'), ('Jdc', 'Bírák könyve', 'Judicum', 'v03'), ('Ruth', 'Rut könyve', 'Ruth', 'v03'),
     ('1Reg', 'Sámuel első könyve (1 Királyok)', 'I Regum', 'v03'), ('2Reg', 'Sámuel második könyve (2 Királyok)', 'II Regum', 'v03'),
-    ('3Reg', 'Királyok első könyve (3 Királyok)', 'III Regum', 'v03')]
+    ('3Reg', 'Királyok első könyve (3 Királyok)', 'III Regum', 'v03'),
+    ('Elo15', 'Az evangéliumok bevezető anyaga', 'Prooemium in Evangelia', 'v15'),
+    ('Mt', 'Máté evangéliuma', 'Matthaeus', 'v15'), ('Mc', 'Márk evangéliuma', 'Marcus', 'v15'),
+    ('Lc', 'Lukács evangéliuma', 'Lucas', 'v16'), ('Jn', 'János evangéliuma', 'Joannes', 'v16')]
 SZIT = {'Elo1': 'I. kötet', 'Gen': 'Ter', 'Ex': 'Kiv', 'Lev': 'Lev', 'Num': 'Szám', 'Deut': 'MTörv', 'Jos': 'Józs', 'Jdc': 'Bír', 'Ruth': 'Rut',
-        '1Reg': '1Sám', '2Reg': '2Sám', '3Reg': '1Kir'}
+        '1Reg': '1Sám', '2Reg': '2Sám', '3Reg': '1Kir', 'Elo15': 'Evangéliumok', 'Mt': 'Mt', 'Mc': 'Mk', 'Lc': 'Lk', 'Jn': 'Jn'}
 LAP = ('<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>{cim}</title></head><body>'
        '<div data-pagefind-body data-pagefind-meta="cim:{cim}"><p>{hu}</p><p>{la}</p></div>'
        '<span data-pagefind-meta="h:{h}"></span><span data-pagefind-filter="konyv:{k}"></span></body></html>')

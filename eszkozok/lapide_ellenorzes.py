@@ -69,7 +69,7 @@ def export(konyv, fej, kotet):
                 meret[d['n']] = kepmeret(kotet, d['n'])
             kerdesek.append({'k': k, 'sor': i, 'jel': jel, 'nyers': ny, 'org': org, 'tess': q.get('tess', ''),
                              'fajta': q.get('fajta', ''), 'leiras': q.get('leiras', ''), 'doboz': d})
-    a, elt, z = H.KOTET[kotet]
+    a, elt, z = H.KOTET[kotet][:3]
     adat = {'kotet': kotet, 'konyv': konyv, 'fejezet': fej, 'ia': a, 'eltolas': elt,
             'kepurl': H.URL.replace('scale=1', 'scale=2').replace('{a}', a).replace('{z}', z).replace('{n:04d}', '{n4}'),
             'kepmeret': {str(n): list(v) for n, v in meret.items()},
