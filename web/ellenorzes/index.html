@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lapide – latin szöveg ellenőrzése</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=__VERZIO__">
+<style>
+  body { background: var(--lap); color: var(--tinta); font: 400 1rem/1.55 var(--sans); margin: 0; }
+  main { max-width: 60rem; margin: 0 auto; padding: 1.25rem 16px 4rem; }
+  h1 { font: 600 1.35rem/1.3 var(--sans); margin: 0 0 .3rem; }
+  h1 a { color: inherit; text-decoration: none; }
+  .bev { color: var(--halvany); margin: 0 0 1.2rem; max-width: 46rem; }
+  a { color: var(--lazur); }
+  table.lista { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  .lista th, .lista td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--vonal); vertical-align: top; }
+  .lista th { font-weight: 600; color: var(--halvany); font-size: .85rem; }
+  .allapot-kesz { color: #2f7a3a; font-weight: 600; }
+  .sav { position: sticky; top: 0; z-index: 5; background: var(--lap); border-bottom: 1px solid var(--vonal);
+    padding: .6rem 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+  .sav .szamlalo { font-weight: 600; }
+  .sav .gombok { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: auto; }
+  button, .gomb { font: 600 .9rem/1 var(--sans); padding: .5rem .75rem; border: 1px solid var(--vonal); border-radius: 4px;
+    background: var(--mezo); color: var(--tinta); cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .gomb:hover { border-color: var(--halvany); }
+  button:focus-visible, .gomb:focus-visible, input:focus-visible { outline: 2px solid var(--lazur); outline-offset: 1px; }
+  .gomb.fo { background: var(--lazur); color: #fff; border-color: var(--lazur); }
+  .kerdes { border-bottom: 1px solid var(--vonal); padding: 1.1rem 0 1.3rem; scroll-margin-top: 4rem; }
+  .kerdes.valaszolt { opacity: .72; }
+  .kerdes.valaszolt:focus-within, .kerdes.valaszolt:hover { opacity: 1; }
+  .kfej { display: flex; gap: .8rem; align-items: baseline; flex-wrap: wrap; margin-bottom: .5rem; }
+  .kfej .k { font: 700 1rem/1 var(--sans); color: var(--rubrika); }
+  .kfej .hely { color: var(--halvany); font-size: .9rem; }
+  .kfej .fajta { font-size: .8rem; padding: .15rem .45rem; border-radius: 3px; background: var(--jelolo); }
+  .kep { max-width: 100%; overflow: auto; max-height: 26rem; border: 1px solid var(--vonal); background: #f4f1ec; }
+  .kep canvas { display: block; max-width: 100%; }
+  .kep .betolt { padding: 1rem; color: var(--halvany); font-size: .9rem; }
+  .kepalatt { font-size: .82rem; color: var(--halvany); margin: .25rem 0 .7rem; }
+  .szoveg { font: 400 1rem/1.6 var(--serif); background: var(--mezo); padding: .6rem .8rem; border-radius: 3px; margin: 0 0 .7rem;
+    max-height: 12rem; overflow: auto; }
+  .szoveg mark { background: var(--jelolo); color: inherit; padding: 0 .1rem; outline: 2px solid var(--rubrika); }
+  .szoveg .mas { background: none; border-bottom: 1px dotted var(--halvany); }
+  .valtozat { display: grid; grid-template-columns: 7.5rem 1fr; gap: .2rem .7rem; font-size: .92rem; margin: 0 0 .7rem; }
+  .valtozat dt { color: var(--halvany); }
+  .valtozat dd { margin: 0; font-family: var(--serif); font-size: 1rem; word-break: break-word; }
+  .valasz { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  .valasz button[aria-pressed="true"] { background: var(--rubrika); color: #fff; border-color: var(--rubrika); }
+  .valasz input { font: 400 1rem/1.3 var(--serif); padding: .42rem .55rem; border: 1px solid var(--vonal); border-radius: 4px;
+    min-width: 14rem; flex: 1; background: var(--lap); color: var(--tinta); }
+  .valasz input.aktiv { border-color: var(--rubrika); box-shadow: 0 0 0 1px var(--rubrika); }
+  .ures { color: var(--halvany); padding: 2rem 0; }
+  .megj { font-size: .88rem; color: var(--halvany); margin-top: 1.5rem; }
+  @media (max-width: 600px) { .valtozat { grid-template-columns: 1fr; } .valtozat dt { margin-top: .3rem; } }
+</style>
+</head>
+<body>
+<main id="fo">
+  <p class="ures">Betöltés…</p>
+</main>
+<script src="ell.js?v=__VERZIO__"></script>
+</body>
+</html>

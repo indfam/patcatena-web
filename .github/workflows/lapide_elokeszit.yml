@@ -1,0 +1,71 @@
+# Lapide: a latin szöveg gépi előkészítése (háromutas összevetés) egy vagy több fejezetre.
+# Helye: a NYILVÁNOS indfam/patcatena-web tároló .github/workflows/lapide_elokeszit.yml fájlja (web_szinkron.sh másolja).
+# Kézi indítás: Actions > „Lapide: latin szöveg előkészítése” > Run workflow. Az eredmény az ellenorzes/ mappába kerül,
+# és a kereső újraépítése után az ellenőrző lapon (…/patcatena-web/ellenorzes/) látható.
+name: "Lapide: latin szöveg előkészítése"
+on:
+  workflow_dispatch:
+    inputs:
+      konyv:
+        description: "Könyv (Lev, Num, Deut)"
+        required: true
+        default: Num
+      fejezetek:
+        description: "Fejezetek (pl. 2 vagy 2-5 vagy 2,4,7)"
+        required: true
+      kotet:
+        description: "Kötet"
+        required: true
+        default: v02
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: lapide-ellenorzes
+  cancel-in-progress: false
+jobs:
+  elokeszit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tesseract
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-lat tesseract-ocr-heb
+          pip install -q pillow
+      - name: Lapképek, OCR és lapide.org gyorsítótára
+        uses: actions/cache@v4
+        with:
+          path: |
+            szovegek/lapide/forras/lapkep_${{ inputs.kotet }}
+            szovegek/lapide/forras/tess_${{ inputs.kotet }}
+            szovegek/lapide/forras/lapideorg
+          key: lapide-${{ inputs.kotet }}-${{ inputs.konyv }}-${{ github.run_id }}
+          restore-keys: |
+            lapide-${{ inputs.kotet }}-${{ inputs.konyv }}-
+            lapide-${{ inputs.kotet }}-
+      - name: Előkészítés
+        env:
+          LAPIDE_KIVAGAS: "0"
+          OMP_THREAD_LIMIT: "1"
+          PYTHONUNBUFFERED: "1"
+          KONYV: ${{ inputs.konyv }}
+          FEJEZETEK: ${{ inputs.fejezetek }}
+          KOTET: ${{ inputs.kotet }}
+        run: python3 eszkozok/lapide_ellenorzes.py elokeszit "$KONYV" "$FEJEZETEK" --kotet "$KOTET" -P 4
+      - name: Mentés és a lap újraépítése
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KONYV: ${{ inputs.konyv }}
+          FEJEZETEK: ${{ inputs.fejezetek }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add ellenorzes
+          git commit -m "Lapide-ellenőrzés: $KONYV $FEJEZETEK előkészítve" || exit 0
+          git pull --rebase -q && git push
+          gh workflow run kereso.yml --ref main

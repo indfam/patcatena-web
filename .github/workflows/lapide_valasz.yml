@@ -1,0 +1,44 @@
+# Lapide: az ellenőrző lapon mentett válaszokból (ellenorzes/<kötet>/valasz/*.tsv) a tiszta latin szöveg.
+# Helye: a NYILVÁNOS indfam/patcatena-web tároló .github/workflows/lapide_valasz.yml fájlja (web_szinkron.sh másolja).
+# Magától indul, ha válaszfájl kerül a tárolóba (az ellenőrző lap „Mentés a GitHubra” gombja).
+name: "Lapide: válaszok feldolgozása"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ellenorzes/*/valasz/*.tsv"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: lapide-ellenorzes
+  cancel-in-progress: false
+jobs:
+  valasz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tiszta szöveg a válaszokból
+        run: |
+          for d in ellenorzes/v*/; do
+            k=$(basename "$d")
+            [ -d "$d/valasz" ] || continue
+            # fejezetenként a legutóbbi válaszfájl
+            for f in $(ls "$d"valasz/*.tsv | sort -r | awk -F/ '{split($NF,a,"_valasz"); if(!s[a[1]]++) print}'); do
+              python3 eszkozok/lapide_ellenorzes.py valasz "$f" --kotet "$k"
+            done
+          done
+      - name: Mentés és a lap újraépítése
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add ellenorzes
+          git commit -m "Lapide-ellenőrzés: válaszok feldolgozva" || exit 0
+          git pull --rebase -q && git push
+          gh workflow run kereso.yml --ref main
