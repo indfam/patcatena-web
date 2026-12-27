@@ -14,7 +14,7 @@ GY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L = os.path.join(GY, 'szovegek', 'lapide')
 # kötet → archive.org-azonosító és a nyomtatott lapszám → lapsorszám eltolás (a lapkép-linkhez)
 KOTETEK = {'v01': ('commentariainscr01lapi', None), 'v02': ('commentariainscr02lapi_0', 32),
-           'v03': ('commentariainscr03lapi_0', None), 'v15': ('commentariainscr15lapi', 16),
+           'v03': ('commentariainscr03lapi_0', 10), 'v15': ('commentariainscr15lapi', 16),
            'v16': ('commentariainscr16lapi', None)}
 KONYVEK = [  # kód, magyar név, latin név, kötet
     ('Elo1', 'Az I. kötet bevezető anyaga', 'Prolegomena', 'v01'),
