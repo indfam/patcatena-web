@@ -16,7 +16,7 @@ L = os.path.join(GY, 'szovegek', 'lapide')
 KOTETEK = {'v01': ('commentariainscr01lapi', None), 'v02': ('commentariainscr02lapi_0', 32),
            'v03': ('commentariainscr03lapi_0', 10),
            'v04': ('commentariainscr04lapi', 8), 'v15': ('commentariainscr15lapi', 16),
-           'v16': ('commentariainscr16lapi', None)}
+           'v16': ('commentariainscr16lapi', None), 'v21': ('commentariainscr21lapi', 50)}
 KONYVEK = [  # kód, magyar név, latin név, kötet
     ('Elo1', 'Az I. kötet bevezető anyaga', 'Prolegomena', 'v01'),
     ('Gen', 'Teremtés könyve', 'Genesis', 'v01'), ('Ex', 'Kivonulás könyve', 'Exodus', 'v01'),
@@ -35,10 +35,12 @@ KONYVEK = [  # kód, magyar név, latin név, kötet
     ('1Mac', 'Makkabeusok első könyve', 'I Machabaeorum', 'v04'), ('2Mac', 'Makkabeusok második könyve', 'II Machabaeorum', 'v04'),
     ('Elo15', 'Az evangéliumok bevezető anyaga', 'Prooemium in Evangelia', 'v15'),
     ('Mt', 'Máté evangéliuma', 'Matthaeus', 'v15'), ('Mc', 'Márk evangéliuma', 'Marcus', 'v15'),
-    ('Lc', 'Lukács evangéliuma', 'Lucas', 'v16'), ('Jn', 'János evangéliuma', 'Joannes', 'v16')]
+    ('Lc', 'Lukács evangéliuma', 'Lucas', 'v16'), ('Jn', 'János evangéliuma', 'Joannes', 'v16'),
+    ('Elo21', 'A Jelenések könyvének bevezető anyaga', 'Prologus et Quaestiones prooemiales in Apocalypsin', 'v21'),
+    ('Apoc', 'Jelenések könyve', 'Apocalypsis', 'v21')]
 SZIT = {'Elo1': 'I. kötet', 'Gen': 'Ter', 'Ex': 'Kiv', 'Lev': 'Lev', 'Num': 'Szám', 'Deut': 'MTörv', 'Jos': 'Józs', 'Jdc': 'Bír', 'Ruth': 'Rut',
         '1Reg': '1Sám', '2Reg': '2Sám', '3Reg': '1Kir', 'Elo4': 'IV. kötet', '4Reg': '2Kir', '1Par': '1Krón', '2Par': '2Krón', 'Esdr': 'Ezd', 'Neh': 'Neh',
-        'Tob': 'Tób', 'Jdt': 'Jud', 'Esth': 'Eszt', '1Mac': '1Mak', '2Mac': '2Mak', 'Elo15': 'Evangéliumok', 'Mt': 'Mt', 'Mc': 'Mk', 'Lc': 'Lk', 'Jn': 'Jn'}
+        'Tob': 'Tób', 'Jdt': 'Jud', 'Esth': 'Eszt', '1Mac': '1Mak', '2Mac': '2Mak', 'Elo15': 'Evangéliumok', 'Mt': 'Mt', 'Mc': 'Mk', 'Lc': 'Lk', 'Jn': 'Jn', 'Elo21': 'Jelenések', 'Apoc': 'Jel'}
 LAP = ('<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>{cim}</title></head><body>'
        '<div data-pagefind-body data-pagefind-meta="cim:{cim}"><p>{hu}</p><p>{la}</p></div>'
        '<span data-pagefind-meta="h:{h}"></span><span data-pagefind-filter="konyv:{k}"></span></body></html>')

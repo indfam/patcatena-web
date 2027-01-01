@@ -26,7 +26,8 @@ GY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LD = os.path.join(GY, 'szovegek', 'lapide')
 KOTET = {'v02': ('commentariainscr02lapi_0', 32, '26'),   # archive.org azonosító, lapeltolás, zip-könyvtár[, tárhely]
          'v15': ('commentariainscr15lapi', 16, '0', 'ia800709'),
-         'v16': ('commentariainscr16lapi', 0, '2', 'ia802805')}
+         'v16': ('commentariainscr16lapi', 0, '2', 'ia802805'),
+         'v21': ('commentariainscr21lapi', 50, '8', 'ia803200')}
 URL = ('https://{s}.us.archive.org/BookReader/BookReaderImages.php?zip=/{z}/items/{a}/{a}_jp2.zip'
        '&file={a}_jp2/{a}_{n:04d}.jp2&id={a}&scale=1&rotate=0')
 FEJ = re.compile(r'^(LEVITICUM|NUMERI|DEUTERONOMIUM|COMMENTARIA|CAP\.?|IN|LEV|NUM|DEUT)', re.I)
@@ -59,6 +60,16 @@ def kep(kotet, n):
     return f
 
 
+def hasab_koz(im):
+    """A két hasáb közti fehér sáv x-helye (a lap középső ötödében a legkevesebb festékű oszlop)."""
+    W, H = im.size
+    g = im.convert('L').crop((int(W * 0.38), int(H * 0.12), int(W * 0.62), int(H * 0.9))).point(lambda v: 1 if v < 140 else 0)
+    px = g.load(); gw, gh = g.size
+    col = [sum(px[x, y] for y in range(0, gh, 3)) for x in range(gw)]
+    sm = [sum(col[max(0, i - 7):i + 8]) for i in range(gw)]
+    return int(W * 0.38) + min(range(gw), key=lambda i: (sm[i], abs(i - gw // 2)))
+
+
 def ocr_level(kotet, n):
     from PIL import Image
     d = os.path.join(LD, 'forras', f'tess_{kotet}'); os.makedirs(d, exist_ok=True)
@@ -67,7 +78,8 @@ def ocr_level(kotet, n):
         return
     im = Image.open(kep(kotet, n))
     W, H = im.size
-    for c, (x0, x1) in enumerate([(0, W // 2 + 20), (W // 2 - 20, W)]):
+    g = hasab_koz(im)
+    for c, (x0, x1) in enumerate([(0, g + 20), (g - 20, W)]):
         tmp = os.path.join(d, f'_t{n}_{c}.png')
         im.crop((x0, 0, x1, H)).save(tmp)
         out = subprocess.run(['tesseract', tmp, 'stdout', '-l', 'lat', '--psm', '4', 'tsv'],

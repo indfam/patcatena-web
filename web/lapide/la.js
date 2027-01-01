@@ -43,7 +43,7 @@ function lapLink(kotet, lap) {
   let n = null;
   if (K && m && K.terkep && K.terkep[m[1]] != null) n = K.terkep[m[1]];
   else if (K && m && K.eltolas != null && /^[0-9]+$/.test(m[1])) n = +m[1] + K.eltolas;
-  if (n == null) return `<span class="lap">${esc(lap || "")}</span>`;
+  if (n == null || n === 0) return `<span class="lap">${esc(lap || "")}</span>`;   // 0 = a szkennelésből hiányzó lap
   return `<a class="lap" href="https://archive.org/details/${K.ia}/page/n${n}/mode/1up" target="_blank" rel="noopener"
     title="A nyomtatott lap képe (archive.org)">${esc(lap)}</a>`;
 }
