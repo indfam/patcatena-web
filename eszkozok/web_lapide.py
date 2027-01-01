@@ -14,7 +14,8 @@ GY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L = os.path.join(GY, 'szovegek', 'lapide')
 # kötet → archive.org-azonosító és a nyomtatott lapszám → lapsorszám eltolás (a lapkép-linkhez)
 KOTETEK = {'v01': ('commentariainscr01lapi', None), 'v02': ('commentariainscr02lapi_0', 32),
-           'v03': ('commentariainscr03lapi_0', 10), 'v15': ('commentariainscr15lapi', 16),
+           'v03': ('commentariainscr03lapi_0', 10),
+           'v04': ('commentariainscr04lapi', 8), 'v15': ('commentariainscr15lapi', 16),
            'v16': ('commentariainscr16lapi', None)}
 KONYVEK = [  # kód, magyar név, latin név, kötet
     ('Elo1', 'Az I. kötet bevezető anyaga', 'Prolegomena', 'v01'),
@@ -24,11 +25,20 @@ KONYVEK = [  # kód, magyar név, latin név, kötet
     ('Jos', 'Józsue könyve', 'Josue', 'v03'), ('Jdc', 'Bírák könyve', 'Judicum', 'v03'), ('Ruth', 'Rut könyve', 'Ruth', 'v03'),
     ('1Reg', 'Sámuel első könyve (1 Királyok)', 'I Regum', 'v03'), ('2Reg', 'Sámuel második könyve (2 Királyok)', 'II Regum', 'v03'),
     ('3Reg', 'Királyok első könyve (3 Királyok)', 'III Regum', 'v03'),
+    ('Elo4', 'A IV. kötet bevezető anyaga', 'Prooemium in secundum Historialium tomum', 'v04'),
+    ('4Reg', 'Királyok második könyve (4 Királyok)', 'IV Regum', 'v04'),
+    ('1Par', 'Krónikák első könyve (1 Paralipomenon)', 'I Paralipomenon', 'v04'),
+    ('2Par', 'Krónikák második könyve (2 Paralipomenon)', 'II Paralipomenon', 'v04'),
+    ('Esdr', 'Ezdrás könyve', 'Esdras', 'v04'), ('Neh', 'Nehemiás könyve', 'Nehemias', 'v04'),
+    ('Tob', 'Tóbiás könyve', 'Tobias', 'v04'), ('Jdt', 'Judit könyve', 'Judith', 'v04'),
+    ('Esth', 'Eszter könyve', 'Esther', 'v04'),
+    ('1Mac', 'Makkabeusok első könyve', 'I Machabaeorum', 'v04'), ('2Mac', 'Makkabeusok második könyve', 'II Machabaeorum', 'v04'),
     ('Elo15', 'Az evangéliumok bevezető anyaga', 'Prooemium in Evangelia', 'v15'),
     ('Mt', 'Máté evangéliuma', 'Matthaeus', 'v15'), ('Mc', 'Márk evangéliuma', 'Marcus', 'v15'),
     ('Lc', 'Lukács evangéliuma', 'Lucas', 'v16'), ('Jn', 'János evangéliuma', 'Joannes', 'v16')]
 SZIT = {'Elo1': 'I. kötet', 'Gen': 'Ter', 'Ex': 'Kiv', 'Lev': 'Lev', 'Num': 'Szám', 'Deut': 'MTörv', 'Jos': 'Józs', 'Jdc': 'Bír', 'Ruth': 'Rut',
-        '1Reg': '1Sám', '2Reg': '2Sám', '3Reg': '1Kir', 'Elo15': 'Evangéliumok', 'Mt': 'Mt', 'Mc': 'Mk', 'Lc': 'Lk', 'Jn': 'Jn'}
+        '1Reg': '1Sám', '2Reg': '2Sám', '3Reg': '1Kir', 'Elo4': 'IV. kötet', '4Reg': '2Kir', '1Par': '1Krón', '2Par': '2Krón', 'Esdr': 'Ezd', 'Neh': 'Neh',
+        'Tob': 'Tób', 'Jdt': 'Jud', 'Esth': 'Eszt', '1Mac': '1Mak', '2Mac': '2Mak', 'Elo15': 'Evangéliumok', 'Mt': 'Mt', 'Mc': 'Mk', 'Lc': 'Lk', 'Jn': 'Jn'}
 LAP = ('<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>{cim}</title></head><body>'
        '<div data-pagefind-body data-pagefind-meta="cim:{cim}"><p>{hu}</p><p>{la}</p></div>'
        '<span data-pagefind-meta="h:{h}"></span><span data-pagefind-filter="konyv:{k}"></span></body></html>')
